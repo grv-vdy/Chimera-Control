@@ -257,35 +257,54 @@ void StaticDdsCore::writeDDSs(
 	std::array<std::array<double, size_t(StaticDDSGrid::numPERunit)>, size_t(StaticDDSGrid::numOFunit)> outputs_frequency,
 	std::array<std::array<double, size_t(StaticDDSGrid::numPERunit)>, size_t(StaticDDSGrid::numOFunit)> outputs_level)
 {
-	try {
-		for (size_t port = 0; port < size_t(StaticDDSGrid::numOFunit); ++port) {
-			for (size_t ch = 0; ch < size_t(StaticDDSGrid::numPERunit); ++ch) {
-				double freq = outputs_frequency[port][ch];
-				double level = outputs_level[port][ch];
-				try {
-					sddsFlume[port].setCwMode(static_cast<int>(ch));
-				}
-				catch (ChimeraError& e) {
-					throwNested("Failed to set CW mode on Static DDS port " + str(port) + " channel " + str(ch) + ": " + e.trace());
-				}
-				try {
-					sddsFlume[port].setFrequency(freq, static_cast<int>(ch));
-				}
-				catch (ChimeraError& e) {
-					throwNested("Failed to set frequency on Static DDS port " + str(port) + " channel " + str(ch) + ": " + e.trace());
-				}
-				try {
-					sddsFlume[port].setOutputLevel(level, static_cast<int>(ch));
-				}
-				catch (ChimeraError& e) {
-					throwNested("Failed to set output level on Static DDS port " + str(port) + " channel " + str(ch) + ": " + e.trace());
-				}
+	auto writePort = [&](size_t port) {
+		for (size_t ch = 0; ch < size_t(StaticDDSGrid::numPERunit); ++ch) {
+			double freq = outputs_frequency[port][ch];
+			double level = outputs_level[port][ch];
+			try {
+				sddsFlume[port].setCwMode(static_cast<int>(ch));
+			}
+			catch (ChimeraError& e) {
+				throwNested("Failed to set CW mode on Static DDS port " + str(port) + " channel " + str(ch) + ": " + e.trace());
+			}
+			try {
+				sddsFlume[port].setFrequency(freq, static_cast<int>(ch));
+			}
+			catch (ChimeraError& e) {
+				throwNested("Failed to set frequency on Static DDS port " + str(port) + " channel " + str(ch) + ": " + e.trace());
+			}
+			try {
+				sddsFlume[port].setOutputLevel(level, static_cast<int>(ch));
+			}
+			catch (ChimeraError& e) {
+				throwNested("Failed to set output level on Static DDS port " + str(port) + " channel " + str(ch) + ": " + e.trace());
+			}
+		}
+	};
+	for (size_t port = 0; port < size_t(StaticDDSGrid::numOFunit); ++port) {
+		try {
+			writePort(port);
+		}
+		catch (ChimeraError&) {
+			// the serial link may have dropped, reopen the port and try once more
+			try {
+				sddsFlume[port].resetConnection();
+				writePort(port);
+			}
+			catch (ChimeraError&) {
+				throwNested("Static DDS port " + str(port) + " failed again after reconnecting.");
 			}
 		}
 	}
-	catch (ChimeraError&) {
-		throw;
+}
+
+std::string StaticDdsCore::reconnectPort(unsigned port)
+{
+	if (port >= size_t(StaticDDSGrid::numOFunit)) {
+		thrower("Port " + str(port) + " outside range of static PLL " + str(size_t(StaticDDSGrid::numOFunit)));
 	}
+	sddsFlume[port].resetConnection();
+	return sddsFlume[port].getSerialNumberOnly();
 }
 
 bool StaticDdsCore::checkBoundFreq(double ddsfreqVal)

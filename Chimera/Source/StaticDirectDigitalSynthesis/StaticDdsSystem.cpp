@@ -50,7 +50,13 @@ void StaticDdsSystem::initialize()
         }
         });
 
+    auto reconnectButton = new QPushButton("Reconnect PLLs", this);
+    connect(reconnectButton, &QPushButton::released, [this]() {
+        handleReconnectPress();
+        });
+
     layout1->addWidget(programNowButton, 0);
+    layout1->addWidget(reconnectButton, 0);
     layout1->addWidget(ctrlButton, 0);
     layout1->addStretch(1);
     layout->addLayout(layout1, 0);
@@ -160,6 +166,31 @@ void StaticDdsSystem::handleProgramNowPress(std::vector<parameterType> constants
     core.calculateVariations(constants, nullptr);
     core.programVariation(0, constants, nullptr);
     emit notification("Finished programming Static PLL system!\n", 0);
+}
+
+void StaticDdsSystem::handleReconnectPress()
+{
+    std::string failed;
+    for (auto port : range(size_t(StaticDDSGrid::numOFunit))) {
+        std::string serial;
+        try {
+            serial = core.reconnectPort(port);
+        }
+        catch (ChimeraError& err) {
+            serial = "Unknown(" + STATICDDS_PORT[port] + ")";
+            failed += "\n" + err.trace();
+        }
+        labels_port[port]->setText("Port " + qstr(serial) + ":");
+        if (serial.rfind("Unknown", 0) == 0) {
+            failed += "\nNo ID reply from " + STATICDDS_PORT[port];
+        }
+    }
+    if (!failed.empty()) {
+        parentWin->reportErr(qstr("Some static PLLs did not reconnect:" + failed));
+    }
+    else {
+        emit notification("Reconnected all static PLLs.\n", 0);
+    }
 }
 
 std::string StaticDdsSystem::getDeviceInfo(unsigned int port)

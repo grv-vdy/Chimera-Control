@@ -165,9 +165,16 @@ std::string StaticDDSFlume::read()
 
 void StaticDDSFlume::resetConnection()
 {
-    boostFlume.disconnect();
-    Sleep(10);
+    if (SAFEMODE) return;
+    try {
+        boostFlume.disconnect();
+    }
+    catch (ChimeraError&) {
+        // port may already be closed (e.g. a previous reconnect failed), just try to open it again
+    }
+    Sleep(100);
     boostFlume.reconnect();
+    Sleep(50);
 }
 
 void StaticDDSFlume::readCallback(int byte)
@@ -260,39 +267,58 @@ void StaticDDSFlume::stopSweep(int ch)
     write("HALT " + std::to_string(src) + "\r");
 }
 
+// Send ID? and wait for a complete "Valon Technology, <model>, <serial>, <version>" line.
+// Returns false if no complete reply arrived within timeoutMs.
+bool StaticDDSFlume::tryReadSerial(std::string& serial, unsigned timeoutMs)
+{
+    write("ID?\r");
+    for (unsigned elapsed = 0; elapsed < timeoutMs; elapsed += 10) {
+        Sleep(10);
+        std::string buf(readRegister.cbegin(), readRegister.cend());
+        auto start = buf.find("Valon");
+        if (start == std::string::npos) {
+            continue;
+        }
+        auto end = buf.find_first_of("\r\n", start);
+        if (end == std::string::npos) {
+            continue; // line not finished yet
+        }
+        auto line = buf.substr(start, end - start);
+        size_t first = line.find(',');
+        size_t second = (first == std::string::npos) ? std::string::npos : line.find(',', first + 1);
+        if (second == std::string::npos) {
+            return false; // garbled reply
+        }
+        size_t third = line.find(',', second + 1);
+        serial = line.substr(second + 1, (third == std::string::npos) ? std::string::npos : third - second - 1);
+        serial.erase(0, serial.find_first_not_of(" \t"));
+        serial.erase(serial.find_last_not_of(" \t") + 1);
+        return !serial.empty();
+    }
+    return false;
+}
+
 std::string StaticDDSFlume::getSerialNumberOnly()
 {
-    for (int attempt = 0; attempt < 2; ++attempt) {
+    if (SAFEMODE) {
+        return "safemode(" + boostFlume.portID + ")";
+    }
+    const int maxAttempts = 5;
+    for (int attempt = 0; attempt < maxAttempts; ++attempt) {
         try {
-            write("ID?\r");
-            Sleep(20);
-            std::string idn = read();
-
-            // Split by commas if possible and extract serial field
-            size_t first = idn.find(',');
-            if (first != std::string::npos) {
-                size_t second = idn.find(',', first + 1);
-                size_t third = (second == std::string::npos) ? std::string::npos : idn.find(',', second + 1);
-                if (second != std::string::npos && third != std::string::npos) {
-                    std::string serial = idn.substr(second + 1, third - second - 1);
-                    serial.erase(0, serial.find_first_not_of(" \t\r\n"));
-                    serial.erase(serial.find_last_not_of(" \t\r\n") + 1);
-                    if (!serial.empty()) {
-                        return serial;
-                    }
-                }
+            if (attempt >= 2) {
+                // plain retries did not help, reopen the serial port before asking again
+                resetConnection();
             }
-
-            // Fallback: return any non-empty trimmed response.
-            idn.erase(0, idn.find_first_not_of(" \t\r\n"));
-            idn.erase(idn.find_last_not_of(" \t\r\n") + 1);
-            if (!idn.empty()) {
-                return idn;
+            std::string serial;
+            if (tryReadSerial(serial, 500)) {
+                return serial;
             }
         }
         catch (...) {
             // Non-fatal: not all devices reliably answer ID? at startup.
         }
+        Sleep(100);
     }
     return "Unknown(" + boostFlume.portID + ")";
 }

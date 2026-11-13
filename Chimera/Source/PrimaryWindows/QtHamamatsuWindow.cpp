@@ -18,7 +18,6 @@
 
 QtHamamatsuWindow::QtHamamatsuWindow (QWidget* parent) : IChimeraQtWindow (parent),
 	hamamatsuSettingsCtrl (),
-	dataHandler (DATA_SAVE_LOCATION, this),
 	hamamatsu (HAM_SAFEMODE),
 	pics (false, "HAMAMATSU_PICTURE_MANAGER", false, Qt::SmoothTransformation),
 	analysisHandler (this)
@@ -30,7 +29,7 @@ QtHamamatsuWindow::QtHamamatsuWindow (QWidget* parent) : IChimeraQtWindow (paren
 QtHamamatsuWindow::~QtHamamatsuWindow (){}
 
 int QtHamamatsuWindow::getDataCalNum () {
-	return dataHandler.getCalibrationFileIndex ();
+	return mainWin->getLogger ().getCalibrationFileIndex ();
 }
 
 void QtHamamatsuWindow::initializeWidgets (){
@@ -220,7 +219,7 @@ bool QtHamamatsuWindow::wantsAutoCal (){
 
 void QtHamamatsuWindow::writeVolts (unsigned currentVoltNumber, std::vector<float64> data){
 	try	{
-		dataHandler.writeVolts (currentVoltNumber, data);
+		mainWin->getLogger ().writeVolts (currentVoltNumber, data);
 	}
 	catch (ChimeraError& err){
 		reportErr (qstr (err.trace ()));
@@ -382,7 +381,7 @@ void QtHamamatsuWindow::abortCameraRun (bool askDelete){
 		atomCrunchThreadActive = false;
 		// camera is no longer running.
 		try	{
-			dataHandler.normalCloseFile ();
+			mainWin->getLogger ().normalCloseFile ();
 		}
 		catch (ChimeraError& err)	{
 			reportErr (qstr (err.trace ()));
@@ -390,10 +389,10 @@ void QtHamamatsuWindow::abortCameraRun (bool askDelete){
 
 		if (askDelete/*hamamatsu.getHamamatsuRunSettings ().acquisitionMode != HamamatsuRunModes::mode::Video*/){
 			auto answer = QMessageBox::question(this, qstr("Delete Data?"), qstr("Acquisition Aborted. Delete Data "
-				"file (data_" + str (dataHandler.getDataFileNumber ()) + ".h5) for this run?"));
+				"file (data_" + str (mainWin->getLogger ().getDataFileNumber ()) + ".h5) for this run?"));
 			if (answer == QMessageBox::Yes){
 				try	{
-					dataHandler.deleteFile ();
+					mainWin->getLogger ().deleteFile ();
 				}
 				catch (ChimeraError& err) {
 					reportErr (qstr (err.trace ()));
@@ -541,7 +540,7 @@ void QtHamamatsuWindow::cleanUpAfterExp (){
 	// for more triggers after the experiment ends.
 	hamamatsu.onFinish ();
 	try {
-		dataHandler.normalCloseFile ();
+		mainWin->getLogger ().normalCloseFile ();
 	}
 	catch (ChimeraError&) {
 		// no data file was open (e.g. Stage-1 display-only run) — nothing to close.
@@ -549,7 +548,7 @@ void QtHamamatsuWindow::cleanUpAfterExp (){
 }
 
 int QtHamamatsuWindow::getMostRecentFid (){
-	return dataHandler.getDataFileNumber ();
+	return mainWin->getLogger ().getDataFileNumber ();
 }
 
 int QtHamamatsuWindow::getPicsPerRep (){
@@ -557,7 +556,7 @@ int QtHamamatsuWindow::getPicsPerRep (){
 }
 
 std::string QtHamamatsuWindow::getMostRecentDateString (){
-	return dataHandler.getMostRecentDateString ();
+	return mainWin->getLogger ().getMostRecentDateString ();
 }
 
 bool QtHamamatsuWindow::wantsThresholdAnalysis (){
@@ -601,7 +600,7 @@ void QtHamamatsuWindow::armCameraWindow (HamamatsuRunSettings* settings){
 	// turn some buttons off.
 	hamamatsuSettingsCtrl.cameraIsOn (true);
 	stats.reset ();
-	analysisHandler.updateDataSetNumberEdit (dataHandler.getNextFileNumber () - 1);
+	analysisHandler.updateDataSetNumberEdit (mainWin->getLogger ().getNextFileNumber () - 1);
 }
 
 bool QtHamamatsuWindow::getCameraStatus (){
@@ -633,7 +632,7 @@ void QtHamamatsuWindow::passSetTemperaturePress (){
 }
 
 void QtHamamatsuWindow::assertDataFileClosed () {
-	dataHandler.assertClosed ();
+	mainWin->getLogger ().assertClosed ();
 }
 
 void QtHamamatsuWindow::handlePictureSettings (){
@@ -695,7 +694,7 @@ void QtHamamatsuWindow::handleMasterConfigOpen (ConfigStream& configStream){
 }
 
 DataLogger& QtHamamatsuWindow::getLogger (){
-	return dataHandler;
+	return mainWin->getLogger ();
 }
 
 void QtHamamatsuWindow::loadCameraCalSettings (AllExperimentInput& input){

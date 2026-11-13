@@ -19,6 +19,7 @@ public:
 	void handleSaveConfig(ConfigStream& configFile);
 	void updateCtrlEnable();
 	void handleProgramNowPress(std::vector<parameterType> constants);
+	void handleReconnectPress();
 	std::string getConfigDelim() { return core.getDelim(); };
 	StaticDdsCore& getCore() { return core; };
 	std::string getDeviceInfo(unsigned int port);

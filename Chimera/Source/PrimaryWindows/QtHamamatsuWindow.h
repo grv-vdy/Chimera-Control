@@ -123,7 +123,6 @@ class QtHamamatsuWindow : public IChimeraQtWindow{
         HamamatsuCameraCore hamamatsu;
         DataAnalysisControl analysisHandler;
         NewPythonHandler pythonHandler;
-        DataLogger dataHandler;
         std::vector<QCustomPlotCtrl*> mainAnalysisPlots;
         coordinate selectedPixel = { 0,0 };
         

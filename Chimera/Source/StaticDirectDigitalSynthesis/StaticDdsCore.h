@@ -34,6 +34,7 @@ public:
     StaticDDSSettings getSettingsFromConfig(ConfigStream& file);
 
     std::string getDeviceInfo(unsigned int port);
+    std::string reconnectPort(unsigned port); // reopens the serial port and returns the device serial
     void setStaticDDSExpSetting(StaticDDSSettings tmpSetting); // used only for ProgramNow in StaticAOSystem
     // Start/stop device-native sweep on a channel
     void startFrequencySweep(unsigned port, unsigned ch, double startMHz, double stopMHz, double sweepSeconds, unsigned desiredSteps = 0);

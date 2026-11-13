@@ -19,6 +19,7 @@ public:
 	void startSweep(double startMHz, double stopMHz, double stepMHz, unsigned rateMs, int ch);
 	void stopSweep(int ch);
 private:
+	bool tryReadSerial(std::string& serial, unsigned timeoutMs);
 	void readCallback(int byte);
 	void errorCallback(std::string error);
 	BoostAsyncSerial boostFlume;
