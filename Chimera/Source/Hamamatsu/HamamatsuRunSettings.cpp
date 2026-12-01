@@ -2,11 +2,11 @@
 #include "stdafx.h"
 #include "HamamatsuRunSettings.h"
 
-unsigned __int64 HamamatsuRunSettings::totalPicsInVariation ( ){
+unsigned __int64 HamamatsuRunSettings::totalPicsInVariation ( ) const{
 	return repetitionsPerVariation * picsPerRepetition;
 }
 
-unsigned long long HamamatsuRunSettings::totalPicsInExperiment ( ){
+unsigned long long HamamatsuRunSettings::totalPicsInExperiment ( ) const{
 	return  totalPicsInVariation() * totalVariations;
 }
 

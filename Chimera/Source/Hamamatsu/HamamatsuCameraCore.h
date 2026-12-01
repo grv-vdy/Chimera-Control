@@ -79,10 +79,11 @@ public:
 	// exposure, trigger, readout). "Program Now" uses this; armCamera also calls it before capturing.
 	void programSettings();
 	void armCamera(QtHamamatsuWindow* camWin, double& minKineticCycleTime);
-	std::vector<std::vector<long>> acquireImageData();
+	// Copy the next captured frame straight from the DCAM buffer into dest (16-bit, same as the camera),
+	// row by row. destPixels must equal width*height of the current ROI.
+	void acquireImageData(uint16_t* dest, size_t destPixels);
 	void setTemperature();
 	void setExposures();
-	void setExpRunningExposure(ULONGLONG pictureNumber);
 	void setImageParametersToCamera();
 	void setCameraMode();
 	// Program the sensor cooler (On/Off/Max) and cooler fan (On/Off) from the current run settings.
@@ -110,6 +111,9 @@ public:
 	// Camera-reported timing for the current settings (readout, min trigger interval, exposure lockout).
 	std::string getTimingSummary();
 	HamamatsuRunSettings getHamamatsuRunSettings() const;
+	// No-copy access for per-frame code. Settings only change between runs (on the GUI thread), so the
+	// GUI thread may read through this while a run is active; other threads should copy once at start.
+	const HamamatsuRunSettings& runSettingsRef() const { return runSettings; }
 	HamamatsuTemperatureStatus getTemperature();
 	atomGrid getMainAtomGrid();
 	std::string getMostRecentDateString();
@@ -153,8 +157,6 @@ private:
 	HANDLE plottingMutex;
 	HANDLE imagesMutex;
 	
-	std::vector<std::vector<long>> imagesOfExperiment;
-	std::vector<std::vector<long>> imageVecQueue;
 	UINT cameraThreadID = 0;
 
 	cameraThreadInput threadInput;

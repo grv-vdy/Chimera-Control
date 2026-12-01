@@ -1,0 +1,27 @@
+
+def motShake():
+
+	% syntax: dacramp: <dac> <start> <end> <time>
+	% center -> +0.2
+	dacramp: bias1 (bias1+biasx+biasy) (bias1+biasx+0.2+biasy) cooltime/4
+	dacramp: bias2 (bias2-biasx+biasy) (bias2-biasx-0.2+biasy) cooltime/4
+	dacramp: biasz (biasz+biaszoff) (biasz+biaszoff+0.2) cooltime/4
+	t += cooltime/4
+
+	% +0.2 -> center
+	dacramp: bias1 (bias1+biasx+0.2+biasy) (bias1+biasx+biasy) cooltime/4
+	dacramp: bias2 (bias2-biasx-0.2+biasy) (bias2-biasx+biasy) cooltime/4
+	dacramp: biasz (biasz+biaszoff+0.2) (biasz+biaszoff) cooltime/4
+	t += cooltime/4
+
+	% center -> -0.2
+	dacramp: bias1 (bias1+biasx+biasy) (bias1+biasx-0.2+biasy) cooltime/4
+	dacramp: bias2 (bias2-biasx+biasy) (bias2-biasx+0.2+biasy) cooltime/4
+	dacramp: biasz (biasz+biaszoff) (biasz+biaszoff-0.2) cooltime/4
+	t += cooltime/4
+
+	% -0.2 -> center
+	dacramp: bias1 (bias1+biasx-0.2+biasy) (bias1+biasx+biasy) cooltime/4
+	dacramp: bias2 (bias2-biasx+0.2+biasy) (bias2-biasx+biasy) cooltime/4
+	dacramp: biasz (biasz+biaszoff-0.2) (biasz+biaszoff) cooltime/4
+	t += cooltime/4

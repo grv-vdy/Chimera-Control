@@ -113,7 +113,7 @@ void PictureStats::setVisiblePictureCount(unsigned count)
 }
 
 
-std::pair<int, int> PictureStats::update ( Matrix<long> image, unsigned imageNumber, coordinate selectedPixel, 
+std::pair<int, int> PictureStats::update ( const Matrix<long>& image, unsigned imageNumber, coordinate selectedPixel, 
 										   int currentRepetitionNumber, int totalRepetitionCount ){
 	repetitionIndicator->setText ( cstr ( "Repetition " + str ( currentRepetitionNumber ) + "/"
 												+ str ( totalRepetitionCount ) ) );
@@ -126,7 +126,7 @@ std::pair<int, int> PictureStats::update ( Matrix<long> image, unsigned imageNum
 	currentStatPoint.minv = 65536;
 	currentStatPoint.maxv = 1;
 	// for all pixels... find the max and min of the picture.
-	for (auto pixel : image)	{
+	for (auto pixel : image.data)	{
 		try	{
 			if ( pixel > currentStatPoint.maxv ){
 				currentStatPoint.maxv = pixel;

@@ -74,6 +74,9 @@ void HamamatsuCameraCore::onFinish()
 	// (this is called from GUI slots, the finish path, and abort).
 	if (!HAM_SAFEMODE)
 	{
+		// Release the grabber if it is blocked in dcamwait_start, so it exits immediately instead of
+		// on the next 1 s wait timeout. cameraIsRunning is already false, so it won't re-wait.
+		flume.abortWait();
 		try { flume.abortAcquisition(); }
 		catch (ChimeraError&) {}
 	}
@@ -317,44 +320,15 @@ int32 HamamatsuCameraCore::computeCaptureBufferSize()
 	return static_cast<int32>(ring);
 }
 
-std::vector<std::vector<long>> HamamatsuCameraCore::acquireImageData()
+void HamamatsuCameraCore::acquireImageData(uint16_t* dest, size_t destPixels)
 {
-	int size;
-	int experimentPictureNumber;
-	if (runSettings.showPicsInRealTime)
-	{
-		experimentPictureNumber = 0;
-	}
-	else
-	{
-		experimentPictureNumber = (((currentPictureNumber - 1) % runSettings.totalPicsInVariation())
-			% runSettings.picsPerRepetition);
-	}
-
-	if (experimentPictureNumber == 0)
-	{
-		WaitForSingleObject(imagesMutex, INFINITE);
-		imagesOfExperiment.clear();
-		if (runSettings.showPicsInRealTime)
-		{
-			imagesOfExperiment.resize(1);
-		}
-		else
-		{
-			imagesOfExperiment.resize(runSettings.picsPerRepetition);
-		}
-		ReleaseMutex(imagesMutex);
-	}
-
 	const size_t imageWidth = static_cast<size_t>(runSettings.imageSettings.width());
 	const size_t imageHeight = static_cast<size_t>(runSettings.imageSettings.height());
-	const size_t imageSize = imageWidth * imageHeight;
-	size = static_cast<int>(imageSize);
-	std::vector<long> tempImage;
-	tempImage.resize(imageSize);
-	WaitForSingleObject(imagesMutex, INFINITE);
-	imagesOfExperiment[experimentPictureNumber].resize(imageSize);
-	ReleaseMutex(imagesMutex);
+	if (dest == nullptr || imageWidth == 0 || imageHeight == 0 || destPixels != imageWidth * imageHeight)
+	{
+		thrower("ERROR: Hamamatsu acquireImageData destination (" + str(destPixels) + " px) doesn't match the ROI ("
+			+ str(imageWidth) + " x " + str(imageHeight) + ").");
+	}
 	if (!HAM_SAFEMODE)
 	{
 		// Lap detection: the recycling ring only holds the most recent bufferFrameCount frames. If the
@@ -390,53 +364,38 @@ std::vector<std::vector<long>> HamamatsuCameraCore::acquireImageData()
 			thrower("ERROR: dcambuf_lockframe failed. DCAMERR code: " + str(static_cast<int>(err)));
 		}
 
-		int32 width = bufframe.width;
-		int32 height = bufframe.height;
-		uint16_t* pSrc = static_cast<uint16_t*>(bufframe.buf);
-
-		for (int row = 0; row < height; row++)
+		// The sensor delivers 16-bit pixels; keep them 16-bit on the host and copy whole rows (memcpy).
+		// rowbytes can exceed width*2 (row padding), so step the source by rowbytes, not by width.
+		const size_t width = static_cast<size_t>(bufframe.width);
+		const size_t height = static_cast<size_t>(bufframe.height);
+		if (width != imageWidth || height != imageHeight)
 		{
-			for (int col = 0; col < width; col++)
-			{
-				const size_t index = static_cast<size_t>(row) * static_cast<size_t>(width) + static_cast<size_t>(col);
-				if (index < tempImage.size()) {
-					tempImage[index] = static_cast<long>(*pSrc);
-				}
-				pSrc++;
-			}
+			thrower("ERROR: Hamamatsu frame is " + str(width) + " x " + str(height) + " but the ROI is "
+				+ str(imageWidth) + " x " + str(imageHeight) + ".");
 		}
-
-		WaitForSingleObject(imagesMutex, INFINITE);
-		imagesOfExperiment[experimentPictureNumber] = tempImage;
-		ReleaseMutex(imagesMutex);
+		if (bufframe.type != 0 && bufframe.type != DCAM_PIXELTYPE_MONO16)
+		{
+			thrower("ERROR: Hamamatsu frame pixel type " + str(static_cast<int>(bufframe.type))
+				+ " is not 16-bit mono.");
+		}
+		const size_t rowBytes = width * sizeof(uint16_t);
+		const uint8_t* src = static_cast<const uint8_t*>(bufframe.buf);
+		const size_t srcStride = bufframe.rowbytes > 0 ? static_cast<size_t>(bufframe.rowbytes) : rowBytes;
+		if (srcStride == rowBytes)
+		{
+			memcpy(dest, src, rowBytes * height);
+		}
+		else
+		{
+			// Row padding isn't expected on this camera; fail loudly rather than return a bad frame.
+			thrower("ERROR: Hamamatsu frame has row padding (rowbytes " + str(srcStride)
+				+ " vs " + str(rowBytes) + "); not supported.");
+		}
 	}
 	else
 	{
-		if (imageWidth == 0 || imageHeight == 0) {
-			return imagesOfExperiment;
-		}
-		// generate a fake image.
-		for (size_t imageVecInc = 0; imageVecInc < imagesOfExperiment[experimentPictureNumber].size(); imageVecInc++)
-		{
-			tempImage[imageVecInc] = rand() % 30 + 95;
-		}
-		WaitForSingleObject(imagesMutex, INFINITE);
-		for (size_t imageVecInc = 0; imageVecInc < imagesOfExperiment[experimentPictureNumber].size(); imageVecInc++)
-		{
-			const size_t col = imageVecInc % imageWidth;
-			const size_t row = imageVecInc / imageWidth;
-			const size_t base = (col + 1) * imageHeight;
-			if (base == 0 || row + 1 > base) {
-				continue;
-			}
-			const size_t remapIndex = base - row - 1;
-			if (remapIndex < tempImage.size()) {
-				imagesOfExperiment[experimentPictureNumber][imageVecInc] = tempImage[remapIndex];
-			}
-		}
-		ReleaseMutex(imagesMutex);
+		return;
 	}
-	return imagesOfExperiment;
 }
 
 void HamamatsuCameraCore::setCameraTriggerMode()
@@ -501,25 +460,13 @@ void HamamatsuCameraCore::waitForAcquisition(ULONGLONG pictureNumber, unsigned t
 	if (err == DCAMERR_TIMEOUT) {
 		thrower("AT_ERR_TIMEDOUT");
 	}
+	if (err == DCAMERR_ABORT) {
+		// Wait released by dcamwait_abort (run stopped / aborted) - not a real error.
+		thrower("AT_ERR_ABORTED");
+	}
 	if (failed(err)) {
 		thrower("ERROR: dcamwait_start failed. DCAMERR code: " + str(static_cast<int>(err)));
 	}
-}
-
-void HamamatsuCameraCore::setExpRunningExposure(ULONGLONG pictureNumber)
-{
-	if (runSettings.exposureTimes.empty()) {
-		return;
-	}
-	// In Level mode the exposure IS the TTL high-time; don't reprogram the exposure-time property (and
-	// don't let setSingleExposure flip EXPOSURETIME_CONTROL back on, which would break Level).
-	if (runSettings.triggerMode == HamamatsuTriggerMode::toStr(HamamatsuTriggerMode::mode::Level)) {
-		return;
-	}
-	// Cycle through the per-picture exposures within each repetition (exposureTimes has one entry per
-	// picture, so pictureNumber % size == the picture index within the current repetition).
-	const size_t idx = static_cast<size_t>(pictureNumber % runSettings.exposureTimes.size());
-	flume.setSingleExposure(runSettings.exposureTimes[idx]);
 }
 
 int HamamatsuCameraCore::queryStatus()
@@ -603,7 +550,9 @@ void HamamatsuCameraCore::changeTemperatureSetting(bool turnTemperatureControlOf
 
 void HamamatsuCameraCore::setExposures()
 {
-	if (runSettings.exposureTimes.size() > 0 && runSettings.exposureTimes.size() <= 16)
+	// Single exposure for all pictures (exposureTimes holds the same value once per picture); program it
+	// once here when the camera is armed. Never reprogrammed per frame / per repetition.
+	if (!runSettings.exposureTimes.empty())
 	{
 		try
 		{
@@ -763,12 +712,29 @@ ThreadsafeQueue<NormalImage>* HamamatsuCameraCore::getGrabberQueue()
 
 std::pair<int, int> HamamatsuCameraCore::getCurrentRepVarNumber(ULONGLONG pictureNumber) const
 {
-	// Calculate current repetition and variation number from picture number
+	// Repetition and (true, un-randomized) variation of a 0-based picture number, as the Andor code did.
 	if (runSettings.picsPerRepetition == 0) {
 		return { 0, 0 };
 	}
-	int rep = pictureNumber / runSettings.picsPerRepetition;
-	int var = pictureNumber % runSettings.picsPerRepetition;
-	return { rep, var };
+	ULONGLONG shot = pictureNumber / runSettings.picsPerRepetition;  // repetition index across the whole run
+	ULONGLONG reps = runSettings.repetitionsPerVariation > 0 ? runSettings.repetitionsPerVariation : 1;
+	ULONGLONG vars = runSettings.totalVariations > 0 ? runSettings.totalVariations : 1;
+	ULONGLONG rep, var;
+	if (runSettings.repFirst) {
+		// all repetitions of one variation, then the next variation
+		var = shot / reps;
+		rep = shot % reps;
+	}
+	else {
+		// every variation once, then the next repetition
+		rep = shot / vars;
+		var = shot % vars;
+	}
+	// with Randomize Variations the n-th variation run is variationShuffleIndex[n]
+	const auto& shuffle = runSettings.variationShuffleIndex;
+	if (var < shuffle.size()) {
+		var = shuffle[var];
+	}
+	return { int(rep), int(var) };
 }
 

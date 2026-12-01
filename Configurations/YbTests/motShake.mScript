@@ -1,0 +1,21 @@
+
+def motShake():
+
+	dacramp: bias1 (bias1+biasx+0.2+biasy) overlaptime/4
+	dacramp: bias2 (bias2-biasx-0.2+biasy) overlaptime/4
+	dacramp: biasz (biasz+biaszoff+0.2) overlaptime/4
+
+
+	dacramp: bias1 (bias1+biasx+biasy) overlaptime/4
+	dacramp: bias2 (bias2-biasx+biasy) overlaptime/4
+	dacramp: biasz (biasz+biaszoff) overlaptime/4
+
+
+	dacramp: bias1 (bias1+biasx-0.2+biasy) overlaptime/4
+	dacramp: bias2 (bias2-biasx+0.2+biasy) overlaptime/4
+	dacramp: biasz (biasz+biaszoff-0.2) overlaptime/4
+
+
+	dacramp: bias1 (bias1+biasx+biasy) overlaptime/4
+	dacramp: bias2 (bias2-biasx+biasy) overlaptime/4
+	dacramp: biasz (biasz+biaszoff) overlaptime/4

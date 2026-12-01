@@ -432,7 +432,7 @@ void DataLogger::writeMakoPic(std::vector<double> image, int width, int height, 
 	}
 }
 
-void DataLogger::writeHamamatsuPic(const Matrix<long>& image, const imageParameters& dims)
+void DataLogger::writeHamamatsuPic(const Matrix<uint16_t>& image, const imageParameters& dims)
 {
 	UNREFERENCED_PARAMETER(dims);
 	if (fileIsOpen == false) {
@@ -450,8 +450,8 @@ void DataLogger::writeHamamatsuPic(const Matrix<long>& image, const imageParamet
 		H5::Group picGroup = hamamatsuGroup.createGroup("Picture_" + str(currentHamamatsuPicNumber++));
 		writeDataSet(static_cast<int>(image.getRows()), "Rows", picGroup);
 		writeDataSet(static_cast<int>(image.getCols()), "Cols", picGroup);
-		std::vector<long long> pixels(image.data.begin(), image.data.end());
-		writeDataSet(pixels, "Pixels", picGroup);
+		// Saved as uint16 (the camera's native depth), straight from the image buffer.
+		writeDataSet(image.data.data(), image.data.size(), "Pixels", picGroup);
 	}
 	catch (H5::Exception& err) {
 		auto fullE = getFullError(err);
@@ -757,6 +757,20 @@ H5::DataSet DataLogger::writeDataSet(std::vector<long long> dataVec, std::string
 	catch (H5::Exception& err) {
 		auto fullE = getFullError(err);
 		throwNested("ERROR: error while writing long long vector data set to H5 File. Dataset name was " + name
+			+ ". Error was :\r\n" + err.getDetailMsg() + "; Full error:" + fullE);
+	}
+}
+
+H5::DataSet DataLogger::writeDataSet(const uint16_t* data, size_t count, std::string name, H5::Group& group) {
+	try {
+		hsize_t rank1[] = { static_cast<hsize_t>(count) };
+		H5::DataSet dset = group.createDataSet(cstr(name), H5::PredType::NATIVE_UINT16, H5::DataSpace(1, rank1));
+		dset.write(data, H5::PredType::NATIVE_UINT16);
+		return dset;
+	}
+	catch (H5::Exception& err) {
+		auto fullE = getFullError(err);
+		throwNested("ERROR: error while writing uint16 data set to H5 File. Dataset name was " + name
 			+ ". Error was :\r\n" + err.getDetailMsg() + "; Full error:" + fullE);
 	}
 }

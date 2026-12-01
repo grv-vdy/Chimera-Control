@@ -119,6 +119,24 @@ void CommandModulator::isExperimentRunning(bool& running, ErrorStatus& status)
 	running = mainWin->masterIsRunning();
 }
 
+void CommandModulator::isClockworkCalibrationDue(bool& due, ErrorStatus& status)
+{
+	status.error = false;
+	due = mainWin->clockworkCalibrationDue();
+}
+
+void CommandModulator::setClockworkCalibrationLock(bool locked, ErrorStatus& status)
+{
+	status.error = false;
+	mainWin->setClockworkCalibrationLock(locked);
+}
+
+void CommandModulator::takeClockworkCalibrationRequest(bool& requested, std::string& configPath, ErrorStatus& status)
+{
+	status.error = false;
+	requested = mainWin->takeClockworkCalibrationRequest(configPath);
+}
+
 void CommandModulator::startCalibration(QString calName, ErrorStatus& status)
 {
 	try {

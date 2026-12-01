@@ -2,6 +2,7 @@
 #pragma once
 
 #include <vector>
+#include <cstdint>
 #include <GeneralObjects/Matrix.h>
 #include <qobject.h>
 
@@ -18,9 +19,11 @@ struct AtomImage{
 	std::vector<bool> image;
 };
 
+// Raw camera frame (Hamamatsu). Kept 16-bit, the camera's native pixel size; widen only where math
+// (background subtraction) or display needs it.
 struct NormalImage{
 	picureStatus picStat;
-	Matrix<long> image;
+	Matrix<uint16_t> image;
 };
 
 struct PixList{

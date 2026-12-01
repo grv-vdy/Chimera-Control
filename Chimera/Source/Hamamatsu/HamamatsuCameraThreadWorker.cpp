@@ -80,7 +80,6 @@ void HamamatsuCameraThreadWorker::process (){
 					else {
 						input->picBufferQueue.push(pictureNumber); // this will wake Grabber thread to grab image from memory with buffer identified by pictureNumber
 						input->Hamamatsu->queueBuffers(pictureNumber + 1); // immediately requeue buffer for next image reading
-						input->Hamamatsu->setExpRunningExposure(pictureNumber + 1); // set exposure, probably should only use external exposure so do not need to worry about time delay in this function
 						//emit pictureTaken (pictureNumber);
 						pictureNumber++;
 					}

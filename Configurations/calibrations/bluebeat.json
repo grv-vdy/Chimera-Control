@@ -1,0 +1,4303 @@
+[
+    {
+        "file": "C:\\Users\\yb2\\Chimera-Control\\Configurations\\YbTests\\tweezerloading.Config",
+        "master_script": "C:\\Users\\yb2\\Chimera-Control\\Configurations\\YbTests\\latticeLoadSmallMove_NR_calib.mScript",
+        "analysis": true,
+        "apply_feed_forward": true,
+        "comment": "Bluebeatfreq",
+        "scan": {
+            "dims": [
+                [
+                    {
+                        "left": true,
+                        "right": true,
+                        "variations": 8
+                    }
+                ],
+                [
+                    {
+                        "left": true,
+                        "right": true,
+                        "variations": 5
+                    }
+                ],
+                [
+                    {
+                        "left": true,
+                        "right": true,
+                        "variations": 11
+                    }
+                ],
+                [
+                    {
+                        "left": true,
+                        "right": true,
+                        "variations": 5
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 15
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ],
+                [
+                    {
+                        "left": false,
+                        "right": true,
+                        "variations": 2
+                    }
+                ]
+            ],
+            "variables": [
+                {
+                    "name": "bluebeatfreq",
+                    "dim": 0,
+                    "ranges": [
+                        [
+                            "69",
+                            "75"
+                        ]
+                    ]
+                }
+            ]
+        },
+        "repeats": 1
+    }
+]

@@ -35,13 +35,13 @@ nrlattice
 1
 mako3
 1
-greennarrow
+imagepulse
 1
 mako2
 1
 blueimgshutter
 1
-absimg
+blueswitch
 1
 dipoletrap
 1
@@ -139,7 +139,7 @@ nrlattice
 -9.9 - 10
 0
 dac0_2
-absimage
+blueswitchpower
 0 - 7.3
 0
 dac0_3

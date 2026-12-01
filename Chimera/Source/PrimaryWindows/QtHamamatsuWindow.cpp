@@ -418,7 +418,8 @@ void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
 	if (picNum % 2 == 1){
 		mainThreadStartTimes.push_back (std::chrono::high_resolution_clock::now ());
 	}
-	HamamatsuRunSettings curSettings = hamamatsu.getHamamatsuRunSettings ();
+	// Read by reference: settings are fixed during a run and only change on this (GUI) thread.
+	const HamamatsuRunSettings& curSettings = hamamatsu.runSettingsRef ();
 	if (picNumReported != picNum){
 		reportErr("WARNING: picture number reported by hamamatsu isn't matching the"
 			"camera window record?!?!?!?!?");
@@ -427,20 +428,15 @@ void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
 		currentRawPictures.clear();
 		currentRawPictures.reserve(curSettings.picsPerRepetition);
 	}
-	currentRawPictures.push_back(picGrabbed.image);
+	currentRawPictures.push_back(std::move(picGrabbed.image));
 	auto& rawPicData = currentRawPictures;
 
-	std::vector<Matrix<long>> calPicData (rawPicData.size ());
-	if (hamamatsuSettingsCtrl.getUseCal () && avgBackground.size () == rawPicData.front ().size ()){
-		for (auto picInc : range (rawPicData.size ())){
-			calPicData[picInc] = Matrix<long> (rawPicData[picInc].getRows (), rawPicData[picInc].getCols (), 0);
-			for (auto pixInc : range (rawPicData[picInc].size ()))
-			{
-				calPicData[picInc].data[pixInc] = (rawPicData[picInc].data[pixInc] - avgBackground.data[pixInc]);
-			}
-		}
-	}
-	else { calPicData = rawPicData; }
+	// Only the newest picture is drawn, so widen just that one, once, to the Matrix<long> the shared
+	// drawing code takes. (The old background-subtraction / difference-picture paths never ran:
+	// avgBackground was never filled and isDiff was always false, so they were removed.)
+	const Matrix<uint16_t>& newestRaw = rawPicData.back ();
+	Matrix<long> picToDraw (newestRaw.getRows (), newestRaw.getCols ());
+	std::copy (newestRaw.data.begin (), newestRaw.data.end (), picToDraw.data.begin ());
 
 	if (picNum % 2 == 1){
 		imageGrabTimes.push_back (std::chrono::high_resolution_clock::now ());
@@ -448,20 +444,17 @@ void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
 	size_t currentActivePicNum = picNum % curSettings.picsPerRepetition;
 	size_t maxDisplayPics = std::min<size_t>(curSettings.picsPerRepetition, PictureManager::MAX_PICTURES);
 	unsigned currentDisplayPicNum = static_cast<unsigned>(picNum % maxDisplayPics);
-	//emit newImage({ {picNum, repVar.first, repVar.second}, calPicData[currentActivePicNum] });
-
 	/// send picture data to plotter
 	qDebug() << "send Image data for drawing for image " << picNum << " at time " << timerE.elapsed() << " ms";
-	auto picsToDraw = hamamatsuSettingsCtrl.getImagesToDraw (calPicData);
 	try
 	{
 		std::pair<int, int> minMax;
 		// draw the most recent pic.
-		minMax = stats.update (picsToDraw.back (), currentDisplayPicNum, selectedPixel,
+		minMax = stats.update (picToDraw, currentDisplayPicNum, selectedPixel,
 			picNum / curSettings.picsPerRepetition,
 			curSettings.totalPicsInExperiment () / curSettings.picsPerRepetition);
 		QPainter painter (this);
-		pics.drawBitmap (picsToDraw.back (), minMax, currentDisplayPicNum,
+		pics.drawBitmap (picToDraw, minMax, currentDisplayPicNum,
 			analysisHandler.getRunningSettings ().grids, picNum, 
 			analysisHandler.getRunningSettings ().displayGridOption, painter);
 			
@@ -482,10 +475,9 @@ void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
 	qDebug() << "write image to file for image " << picNum << " at time " << timerE.elapsed() << " ms";
 	if (mainWin->masterIsRunning () && mainWin->getLogger ().isFileOpen ()){
 		try	{
-			// important! write the original raw data, not the pic-to-draw, which can be a difference pic, or the calibrated
-			// pictures, which can have the background subtracted. Save into the experiment's own data file
-			// (mainWin's logger, opened for this run) under a /Hamamatsu group, not a separate file.
-			mainWin->getLogger ().writeHamamatsuPic ( rawPicData[currentActivePicNum],
+			// Write the original 16-bit raw data (not the widened display copy). Save into the experiment's own
+			// data file (mainWin's logger, opened for this run) under a /Hamamatsu group, not a separate file.
+			mainWin->getLogger ().writeHamamatsuPic ( newestRaw,
 									    curSettings.imageSettings );
 		}
 		catch (ChimeraError& err){
@@ -1014,7 +1006,8 @@ NewPythonHandler* QtHamamatsuWindow::getPython() {
 	return &pythonHandler;
 }
 
-void QtHamamatsuWindow::prepareForExperiment(unsigned repetitions, unsigned variations)
+void QtHamamatsuWindow::prepareForExperiment(unsigned repetitions, unsigned variations, bool repFirst,
+											 std::vector<parameterType> params)
 {
 	// Runs on the GUI thread via a BlockingQueuedConnection from the experiment thread, so it MUST NOT
 	// throw or hang — otherwise it stalls/aborts the whole experiment. Arms the camera and starts the
@@ -1029,6 +1022,10 @@ void QtHamamatsuWindow::prepareForExperiment(unsigned repetitions, unsigned vari
 		// frames (picsPerRep x repetitions x variations).
 		settings.repetitionsPerVariation = repetitions;
 		settings.totalVariations = variations;
+		// so each picture is labelled with its true repetition/variation (Repetition First, Randomize
+		// Variations), as the Andor code did; every parameter shares the same shuffle index
+		settings.repFirst = repFirst;
+		settings.variationShuffleIndex = params.empty () ? std::vector<size_t> () : params.front ().shuffleIndex;
 		handlePrepareForAcq(&settings, analysisHandler.getRunningSettings());
 		// Arm directly (NOT via manualArmCamera, which swallows its errors) so an arm failure is reported
 		// here and the "armed" message only prints on real success.

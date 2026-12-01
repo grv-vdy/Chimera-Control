@@ -89,6 +89,19 @@ class QtMainWindow : public IChimeraQtWindow{
 
 		QThread* getExpThread();
 		ExpThreadWorker* getExpThreadWorker();
+
+		// Clockwork Manager calibration queue
+		bool clockworkCalibrationDue ();
+		// lock every Chimera window while the Clockwork Manager runs its calibration queue; the
+		// TCP commands the Clockwork Manager sends still work. Unlocking clears due and restarts the timer.
+		void setClockworkCalibrationLock (bool locked);
+		bool clockworkCalibrationLocked () const { return calLockWindow != nullptr; }
+		// manual runs (F5): Chimera asks the idle Clockwork Manager to run the calibration queue on the
+		// current config, and starts the run once the Clockwork Manager unlocks Chimera
+		bool clockworkManagerReady ();
+		void requestClockworkCalibration ();
+		// answers the Clockwork Manager's poll; returns true (and the config file) if a calibration was requested
+		bool takeClockworkCalibrationRequest (std::string& configPath);
 	public Q_SLOTS:
 		void pauseExperiment();
 		void handleColorboxUpdate (QString color, QString systemDelim);
@@ -128,6 +141,10 @@ class QtMainWindow : public IChimeraQtWindow{
 		friend void commonFunctions::handleCommonMessage (int msgID, IChimeraQtWindow* win);
 		friend class CommandModulator;
 		unsigned autoCalNum = 0;
+		QWidget* calLockWindow = nullptr;
+		bool calibrationRequested = false;  // waiting for the Clockwork Manager to pick up the request
+		bool startAfterCalibration = false;  // a manual run waits for the calibration queue
+		std::chrono::steady_clock::time_point lastClockworkPoll{};
 
 };
 

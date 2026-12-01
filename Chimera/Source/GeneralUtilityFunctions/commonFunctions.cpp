@@ -38,6 +38,29 @@ namespace commonFunctions{
 						}
 						break;
 					}
+					if (mainWin->clockworkCalibrationDue () && !mainWin->clockworkCalibrationLocked ()) {
+						if (mainWin->clockworkManagerReady ()) {
+							// save first: the calibration runs on a copy of the config file as it is on disk
+							commonFunctions::handleCommonMessage (ID_FILE_SAVEALL, win);
+							mainWin->autoF5_AfterFinish = false;
+							mainWin->requestClockworkCalibration ();
+							break;
+						}
+						if (mainWin->autoF5_AfterFinish) {
+							mainWin->reportErr ("Clockwork calibration is due, but the Clockwork Manager is not "
+								"running with a calibration queue loaded. Auto-F5 run started without calibrating.\r\n");
+						}
+						else {
+							auto response = QMessageBox::question (mainWin, "Calibration due",
+								"The Clockwork calibration is due, but the Clockwork Manager is not running with a "
+								"calibration queue loaded, so it cannot calibrate.\n\n"
+								"Start this run without calibrating?");
+							if (response != QMessageBox::Yes) {
+								mainWin->reportStatus ("Run not started: Clockwork calibration is due.\r\n");
+								break;
+							}
+						}
+					}
 					// automatically save; this is important to handle changes like the auto servo and auto carrier
 					commonFunctions::handleCommonMessage (ID_FILE_SAVEALL, win);
 					prepareMasterThread (msgID, win, input, true, false, true, true);

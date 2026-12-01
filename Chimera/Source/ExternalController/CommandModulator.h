@@ -31,6 +31,10 @@ public slots:
 	void isExperimentRunning(bool& running, ErrorStatus& status);
 	void startCalibration(QString calName, ErrorStatus& status);
 	void isCalibrationRunning(bool& running, ErrorStatus& status);
+	// Clockwork Manager calibration queue
+	void isClockworkCalibrationDue(bool& due, ErrorStatus& status);
+	void setClockworkCalibrationLock(bool locked, ErrorStatus& status);
+	void takeClockworkCalibrationRequest(bool& requested, std::string& configPath, ErrorStatus& status);
 	void setStaticDDS(QString ddsfreqStr, QString ddslevelStr, QString channelStr, QString portStr, ErrorStatus& status);
 	void setTTL(QString name, QString value, ErrorStatus& status);
 	void setDAC(QString name, QString value, ErrorStatus& status);

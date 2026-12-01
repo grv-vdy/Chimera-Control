@@ -28,40 +28,25 @@ on: pushbeam
 on: greenmot
 on: blue3dmot
 on: nrlattice
-on: lattice
 
 t += coreshellloadtime
-
 
 t += 1
 
 off: pushbeam
 off: blue3dmot
 off: nrlattice
-off: lattice
 
 dac: absimage absimgpower
-t += 3
+
+t += cooltime
+
 on: nrlattice
-on: lattice
-on: scopetrigger
 
 t += overlaptime
 
-%ramp bias fields
-%
-%dacramp: biasz (biasz+biaszoff) 0 1
-%dacramp: bias1 (bias1+biasx+biasy) 0 1
-%dacramp: bias2 (bias2-biasx+biasy) 0 1
-
-
-t += 1
-
-
 
 off: greenmot
-
-
 
 
 %

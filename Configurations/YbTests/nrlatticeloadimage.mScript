@@ -1,3 +1,4 @@
+
 %%%%%%%%%%%%%%%%% Start With 1ms %%%%%%%%%%%%%%%%% 
 t += 1
 on: lattice
@@ -6,7 +7,6 @@ off: pushbeam
 off: blue3dmot
 dac: blue2dmot blue2dmotpower
 on: nrshutter
-off: greennarrow
 off: blueimg
 
 off: nrlattice 
@@ -21,11 +21,11 @@ dac: blueimg 0
 
 
 dac: nrlattice nrlatdepth
-t += 50
+t += 100
 on: pushbeam
 on: greenmot
 on: blue3dmot
-
+on: nrlattice
 
 t += coreshellloadtime
 
@@ -33,9 +33,14 @@ t += 1
 
 off: pushbeam
 off: blue3dmot
+off: nrlattice
+
+t += cooltime
+
 on: nrlattice
 
 t += overlaptime
+
 
 off: greenmot
 on: scopetrigger
@@ -57,7 +62,7 @@ on: greenmot
 t += 5
 
 on: mako3
-t += 10
+t += 100
 off: mako3
 
 t += 30

@@ -25,7 +25,7 @@ void HamamatsuCameraThreadImageGrabber::prepareCruncherExit()
 	// Wake the atom-cruncher with a sentinel image so it notices the exit flag and returns.
 	NormalImage exitImage;
 	exitImage.picStat = { 18446744073709551615ULL, 0, 0 };
-	exitImage.image = Matrix<long>();
+	exitImage.image = Matrix<uint16_t>();
 	if (input->Hamamatsu != nullptr) {
 		input->Hamamatsu->getGrabberQueue()->push(exitImage);
 	}
@@ -43,15 +43,19 @@ void HamamatsuCameraThreadImageGrabber::process()
 		return;
 	}
 
-	const unsigned long long totalPics = cam->getHamamatsuRunSettings().totalPicsInExperiment();
+	// Settings are fixed for the whole run: take ONE copy here instead of re-copying the full settings
+	// struct (with its vectors) on every frame.
+	HamamatsuRunSettings runSettings = cam->getHamamatsuRunSettings();
+	const unsigned long long totalPics = runSettings.totalPicsInExperiment();
+	const unsigned rows = static_cast<unsigned>(runSettings.imageSettings.height());
+	const unsigned cols = static_cast<unsigned>(runSettings.imageSettings.width());
 	unsigned long long pictureNumber = 0;
 
 	while (pictureNumber < totalPics && cam->isRunning())
 	{
-		// Program THIS frame's exposure before its trigger arrives, so Edge mode uses the per-picture
-		// exposure ring (pic 0's exposure, pic 1's, ...). No-op in Level mode (TTL sets exposure).
-		cam->setExpRunningExposure(pictureNumber);
-
+		// Exposure is programmed once when the camera is armed (programSettings) and applies to every
+		// frame; it is deliberately NOT reprogrammed per frame (that slowed acquisition and can trigger
+		// DCAM's exposure-change lockout, dropping edges).
 		if (!cam->safemode)
 		{
 			// Wait for the next frame. dcamwait times out roughly every second; keep re-waiting while
@@ -68,6 +72,9 @@ void HamamatsuCameraThreadImageGrabber::process()
 					if (e.whatBare() == "AT_ERR_TIMEDOUT") {
 						continue; // no trigger yet; keep waiting while the camera is running
 					}
+					if (e.whatBare() == "AT_ERR_ABORTED") {
+						break; // wait released by an abort/stop; exit quietly
+					}
 					emit error(e.qtrace(), 0);
 					emit pauseExperiment();
 					break;
@@ -77,10 +84,8 @@ void HamamatsuCameraThreadImageGrabber::process()
 		}
 		else
 		{
-			// Safe mode: simulate frames arriving at a modest rate so the display/save path can be
-			// exercised without hardware.
-			Sleep(200);
-			if (!cam->isRunning()) { break; }
+			// Safe mode: no camera, so no frames - exit straight away (nothing displayed or saved).
+			break;
 		}
 
 		// acquireImageData() uses (currentPictureNumber - 1) for its internal per-repetition indexing,
@@ -88,12 +93,8 @@ void HamamatsuCameraThreadImageGrabber::process()
 		cam->updatePictureNumber(pictureNumber + 1);
 		try
 		{
-			std::vector<std::vector<long>> images = cam->acquireImageData();
-			HamamatsuRunSettings curSettings = cam->getHamamatsuRunSettings();
-			const unsigned ppr = (curSettings.picsPerRepetition > 0) ? curSettings.picsPerRepetition : 1;
-			const size_t activePic = static_cast<size_t>(pictureNumber % ppr);
-			if (images.empty() || activePic >= images.size() || images[activePic].empty()) {
-				// Nothing usable this frame (e.g. zero-size image parameters); skip it.
+			if (rows == 0 || cols == 0) {
+				// Nothing usable (zero-size image parameters); skip it.
 				pictureNumber++;
 				continue;
 			}
@@ -102,8 +103,9 @@ void HamamatsuCameraThreadImageGrabber::process()
 			NormalImage grabbed;
 			grabbed.picStat = { pictureNumber, static_cast<unsigned>(repVar.first),
 								static_cast<unsigned>(repVar.second) };
-			grabbed.image = Matrix<long>(curSettings.imageSettings.height(),
-										 curSettings.imageSettings.width(), images[activePic]);
+			// Copy the frame once, directly from the DCAM buffer into this 16-bit image.
+			grabbed.image = Matrix<uint16_t>(rows, cols);
+			cam->acquireImageData(grabbed.image.data.data(), grabbed.image.size());
 
 			// Feed the atom-cruncher consumer and (via queued signal) the window display + file-save slot.
 			cam->getGrabberQueue()->push(grabbed);

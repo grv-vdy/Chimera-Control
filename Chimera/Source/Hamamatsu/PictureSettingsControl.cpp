@@ -69,6 +69,14 @@ void PictureSettingsControl::initialize( IChimeraQtWindow* parent ){
 		[this](int) { picsPerRepDebounce->start(250); });
 	layout1->addWidget(picsPerRepLabel, 0);
 	layout1->addWidget(picsPerRepEdit, 0);
+	// Single exposure applied to every picture.
+	exposureLabel = new QLabel("Exposure (ms): ", parent);
+	exposureEdit = new CQLineEdit(parent);
+	exposureEdit->setToolTip("Exposure time in ms, applied to every picture. Programmed once when the camera "
+		"is armed (ignored in Level trigger, where the TTL high-time sets the exposure).");
+	parent->connect(exposureEdit, &QLineEdit::textEdited, handleChange);
+	layout1->addWidget(exposureLabel, 0);
+	layout1->addWidget(exposureEdit, 0);
 	layout1->addStretch(1);
 
 	settingsScrollArea = new QScrollArea(this);
@@ -82,46 +90,40 @@ void PictureSettingsControl::initialize( IChimeraQtWindow* parent ){
 	settingsRowsLayout->setVerticalSpacing(2);
 
 	pictureLabel = new QLabel("Picture #", settingsRowsWidget);
-	exposureLabel = new QLabel("Exposure (ms)", settingsRowsWidget);
 	thresholdLabel = new QLabel("Threshold (cts)", settingsRowsWidget);
 	displayTypeLabel = new QLabel("Display?", settingsRowsWidget);
 	settingsRowsLayout->addWidget(pictureLabel, 0, 0);
-	settingsRowsLayout->addWidget(exposureLabel, 0, 1);
-	settingsRowsLayout->addWidget(thresholdLabel, 0, 2);
-	settingsRowsLayout->addWidget(displayTypeLabel, 0, 3);
+	settingsRowsLayout->addWidget(thresholdLabel, 0, 1);
+	settingsRowsLayout->addWidget(displayTypeLabel, 0, 2);
 
 	pictureNumbers.resize(MAX_UI_PICS);
-	exposureEdits.resize(MAX_UI_PICS);
 	thresholdEdits.resize(MAX_UI_PICS);
 	displayChecks.resize(MAX_UI_PICS);
 
 	for (auto picInc : range(MAX_UI_PICS)) {
 		int row = static_cast<int>(picInc) + 1;
 		pictureNumbers[picInc] = new QLabel(cstr(picInc + 1), settingsRowsWidget);
-		exposureEdits[picInc] = new CQLineEdit(parent);
 		thresholdEdits[picInc] = new CQLineEdit("100", parent);
 		displayChecks[picInc] = new CQCheckBox(parent);
 		displayChecks[picInc]->setChecked(true);
 
-		parent->connect(exposureEdits[picInc], &QLineEdit::textEdited, handleChange);
 		parent->connect(thresholdEdits[picInc], &QLineEdit::textEdited, handleChange);
 		parent->connect(displayChecks[picInc], &QCheckBox::clicked, handleChange);
 
 		settingsRowsLayout->addWidget(pictureNumbers[picInc], row, 0);
-		settingsRowsLayout->addWidget(exposureEdits[picInc], row, 1);
-		settingsRowsLayout->addWidget(thresholdEdits[picInc], row, 2);
-		settingsRowsLayout->addWidget(displayChecks[picInc], row, 3);
+		settingsRowsLayout->addWidget(thresholdEdits[picInc], row, 1);
+		settingsRowsLayout->addWidget(displayChecks[picInc], row, 2);
 	}
 
 	settingsScrollArea->setWidget(settingsRowsWidget);
 	{
 		int headerHeight = pictureLabel->sizeHint().height();
-		int rowHeight = exposureEdits.empty() ? 24 : exposureEdits[0]->sizeHint().height();
+		int rowHeight = thresholdEdits.empty() ? 24 : thresholdEdits[0]->sizeHint().height();
 		int targetHeight = headerHeight + rowHeight * 5 + 20;
 		settingsScrollArea->setMinimumHeight(targetHeight);
 		settingsScrollArea->setMaximumHeight(targetHeight);
 	}
-	setUnofficialExposures(std::vector<float>(MAX_UI_PICS, 10 / 1000.0f));
+	setUnofficialExposures(std::vector<float>(1, 10 / 1000.0f));
 	setUnofficialPicsPerRep(1);
 	layout->addLayout(layout1);
 	layout->addWidget(settingsScrollArea, 1);
@@ -213,13 +215,12 @@ std::vector<softwareAccumulationOption> PictureSettingsControl::getSoftwareAccum
 }
 
 void PictureSettingsControl::setPictureControlEnabled (int pic, bool enabled){
-	if (pic < 0 || static_cast<size_t>(pic) >= exposureEdits.size()) {
+	if (pic < 0 || static_cast<size_t>(pic) >= thresholdEdits.size()) {
 		return;
 	}
-	if (!exposureEdits[pic] || !thresholdEdits[pic] || !displayChecks[pic]) {
+	if (!thresholdEdits[pic] || !displayChecks[pic]) {
 		return;
 	}
-	exposureEdits[pic]->setEnabled(enabled);
 	thresholdEdits[pic]->setEnabled (enabled);
 	displayChecks[pic]->setEnabled(enabled);
 }
@@ -247,13 +248,10 @@ void PictureSettingsControl::setUnofficialPicsPerRep( unsigned picNum ){
 	}
 	unofficialPicsPerRep = clampedPics;
 
-	for (auto picInc : range(exposureEdits.size())) {
+	for (auto picInc : range(thresholdEdits.size())) {
 		bool activeRow = picInc < clampedPics;
 		if (pictureNumbers[picInc]) {
 			pictureNumbers[picInc]->setVisible(activeRow);
-		}
-		if (exposureEdits[picInc]) {
-			exposureEdits[picInc]->setVisible(activeRow);
 		}
 		if (thresholdEdits[picInc]) {
 			thresholdEdits[picInc]->setVisible(activeRow);
@@ -275,21 +273,20 @@ void PictureSettingsControl::handleOptionChange( ){
 
 
 std::vector<float> PictureSettingsControl::getExposureTimes ( ){
-	std::vector<float> times(picsPerRepEdit ? picsPerRepEdit->value() : 1, 10e-3f);
-	for ( auto ctrlNum : range(times.size()) ){
-		auto& ctrl = exposureEdits[ ctrlNum ];
-		if (!ctrl) {
-			return times;
+	// One exposure (ms in the GUI -> s here) replicated for every picture, so the run settings / config
+	// keep their one-entry-per-picture layout.
+	const int pics = picsPerRepEdit ? std::max(1, picsPerRepEdit->value()) : 1;
+	float exposure = 10e-3f;
+	if (exposureEdit) {
+		bool ok = false;
+		double ms = exposureEdit->text ().toDouble (&ok);
+		if (!ok || ms <= 0) {
+			thrower ("ERROR: Hamamatsu exposure time \"" + str (exposureEdit->text ())
+				+ "\" is not a positive number (ms).");
 		}
-		try	{
-			times[ctrlNum] = ctrl->text ().toDouble ()*1e-3;
-			//times[ ctrlNum ] = boost::lexical_cast<double>( str(ctrl->text ()) ) * 1e-3;
-		}
-		catch ( boost::bad_lexical_cast& ){
-			thrower ( "Failed to convert exposure time to a float!" );
-		}
+		exposure = static_cast<float>(ms * 1e-3);
 	}
-	return times;
+	return std::vector<float>(pics, exposure);
 }
 
 std::vector<float> PictureSettingsControl::getUsedExposureTimes() {
@@ -326,12 +323,9 @@ void PictureSettingsControl::updateColormaps (const std::vector<int>& colorIndex
 }
 
 void PictureSettingsControl::setUnofficialExposures ( std::vector<float> times ){
-	unsigned count = 0;
-	for ( auto ti : times ){
-		if (count >= exposureEdits.size()) {
-			break;
-		}
-		exposureEdits[ count++ ]->setText ( cstr ( ti*1e3,5) );
+	// Single exposure box: show the first entry (older configs may hold one value per picture).
+	if (exposureEdit && !times.empty()) {
+		exposureEdit->setText ( cstr ( times.front()*1e3,5) );
 	}
 }
 
@@ -386,8 +380,8 @@ void PictureSettingsControl::updateSettings( ){
 void PictureSettingsControl::setEnabledStatus (bool viewRunningSettings) {
 	if (viewRunningSettings) {
 		picsPerRepEdit->setEnabled(false);
-		for (auto num : range(exposureEdits.size())) {
-			exposureEdits[num]->setEnabled (false);
+		if (exposureEdit) { exposureEdit->setEnabled (false); }
+		for (auto num : range(thresholdEdits.size())) {
 			thresholdEdits[num]->setEnabled (false);
 			displayChecks[num]->setEnabled(false);
 		}
@@ -400,16 +394,10 @@ void PictureSettingsControl::setEnabledStatus (bool viewRunningSettings) {
 
 void PictureSettingsControl::toggleExposureTimeEditGui(bool enable)
 {
-	if (enable) {
-		for (auto* eEdit : exposureEdits) {
-			eEdit->setEnabled(true);
-			eEdit->setStyleSheet("QLineEdit { background: rgb(255, 255, 255); }");
-		}
+	if (!exposureEdit) {
+		return;
 	}
-	else {
-		for (auto* eEdit : exposureEdits) {
-			eEdit->setEnabled(false);
-			eEdit->setStyleSheet("QLineEdit { background: rgb(204, 204, 204); }");
-		}
-	}
+	exposureEdit->setEnabled(enable);
+	exposureEdit->setStyleSheet(enable ? "QLineEdit { background: rgb(255, 255, 255); }"
+		: "QLineEdit { background: rgb(204, 204, 204); }");
 }

@@ -62,7 +62,7 @@ class PictureStats : public QWidget
 			displayDataType = RAW_COUNTS;
 		}
 		void initialize( IChimeraQtWindow* parent );
-		std::pair<int, int> update ( Matrix<long> image, unsigned imageNumber, coordinate selectedPixel,
+		std::pair<int, int> update ( const Matrix<long>& image, unsigned imageNumber, coordinate selectedPixel,
 									 int currentRepetitionNumber, int totalRepetitionCount );
 		void reset();
 		void updateType( std::string typeText );

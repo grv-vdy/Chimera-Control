@@ -35,11 +35,6 @@ off: blue3dmot
 %dacramp: bias1 (bias1+biasxfix) (bias1+biasx+biasy) 1
 %dacramp: bias2 (bias2-biasxfix) (bias2-biasx+biasy) 1
 %dacramp: biasz (biasz+biaszofffix) (biasz+biaszoff) 1
-t += 1
-on: greennarrow
-t += 2
-dacramp: greenmot greenmotpower greenmotpowerlow 1
-t += 1
 
 t += latloadtime %thermalize mot see 260225
 
@@ -60,7 +55,7 @@ t += motreleasetime
 t += 0.001
 
 
-dac: greenmot greenmotpower
+dac: greenmot 1.5
 dacramp: nrlattice nrlatdepth 0 nrlatramptime
 t += 2.5
 %-----------recapture mot

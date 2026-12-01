@@ -15,6 +15,12 @@
 #include <qwidget.h>
 #include <qwindow.h>
 #include <qscreen.h>
+#include <qlabel.h>
+#include <qpushbutton.h>
+#include <qboxlayout.h>
+#include <qmessagebox.h>
+#include <qtimer.h>
+#include <GeneralUtilityFunctions/commonFunctions.h>
 
 QtMainWindow::QtMainWindow () : 
 	profile (PROFILES_PATH, this),
@@ -216,6 +222,100 @@ void QtMainWindow::notifyConfigUpdate (){
 	profile.updateConfigurationSavedStatus (false);
 }
 
+bool QtMainWindow::clockworkCalibrationDue () {
+	return mainOptsCtrl.clockworkCalibrationDue ();
+}
+
+void QtMainWindow::setClockworkCalibrationLock (bool locked) {
+	if (locked == clockworkCalibrationLocked ()) {
+		return;
+	}
+	for (auto* win : winList ()) {
+		if (win != nullptr) {
+			// a disabled window ignores the user (clicks, keys, shortcuts, menus) but still repaints
+			// and still runs the commands the Clockwork Manager sends over TCP
+			win->setEnabled (!locked);
+		}
+	}
+	if (locked) {
+		// a separate top-level window, so it is not disabled with the others. Not always-on-top: a popup
+		// from Chimera during the calibration (an error, a question) must not end up hidden behind it.
+		calLockWindow = new QWidget (nullptr, Qt::Window | Qt::CustomizeWindowHint | Qt::WindowTitleHint);
+		calLockWindow->setWindowTitle ("Chimera locked: calibration running");
+		calLockWindow->setAttribute (Qt::WA_DeleteOnClose, false);
+		auto* lockLayout = new QVBoxLayout (calLockWindow);
+		auto* text = new QLabel ("The Clockwork Manager is running the calibration queue.\n"
+								 "Chimera is locked until it finishes; the next run starts with the updated config.",
+								 calLockWindow);
+		text->setStyleSheet ("QLabel { font-size: 14pt; font-weight: bold; color: black; background-color: orange; "
+							 "padding: 12px; }");
+		text->setAlignment (Qt::AlignCenter);
+		lockLayout->addWidget (text);
+		auto* unlockButton = new QPushButton ("Force unlock (only if the Clockwork Manager has stopped)",
+											  calLockWindow);
+		connect (unlockButton, &QPushButton::clicked, this, [this]() {
+			auto answer = QMessageBox::question (calLockWindow, "Force unlock?",
+				"The Clockwork Manager normally unlocks Chimera when the calibration queue is done. "
+				"Unlock now? Do this only if the Clockwork Manager stopped or lost its connection.");
+			if (answer == QMessageBox::Yes) {
+				reportErr ("Chimera was force-unlocked during the Clockwork calibration queue. "
+						   "The waiting run was not started.\r\n");
+				startAfterCalibration = false;
+				setClockworkCalibrationLock (false);
+			}
+			});
+		lockLayout->addWidget (unlockButton);
+		calLockWindow->adjustSize ();
+		calLockWindow->move (geometry ().center () - calLockWindow->rect ().center ());
+		calLockWindow->show ();
+		calLockWindow->raise ();
+		reportStatus ("Clockwork calibration queue started. Chimera is locked until it finishes.\r\n");
+	}
+	else {
+		calLockWindow->hide ();
+		calLockWindow->deleteLater ();
+		calLockWindow = nullptr;
+		mainOptsCtrl.finishClockworkCalibration ();
+		calibrationRequested = false;
+		reportStatus ("Clockwork calibration queue finished. Chimera is unlocked.\r\n");
+		if (startAfterCalibration) {
+			startAfterCalibration = false;
+			// after the TCP reply has gone out: start the manual run that was waiting, with the updated
+			// config the Clockwork Manager just reopened (the user already pressed F5, so no confirmation)
+			QTimer::singleShot (0, this, [this]() {
+				reportStatus ("Starting the run that was waiting for the calibration.\r\n");
+				autoF5_AfterFinish = true;
+				commonFunctions::handleCommonMessage (ID_ACCELERATOR_F5, this);
+				});
+		}
+	}
+}
+
+bool QtMainWindow::clockworkManagerReady () {
+	// the idle Clockwork Manager polls every couple of seconds while it has a calibration queue loaded
+	return lastClockworkPoll.time_since_epoch ().count () != 0
+		&& std::chrono::steady_clock::now () - lastClockworkPoll < std::chrono::seconds (10);
+}
+
+void QtMainWindow::requestClockworkCalibration () {
+	calibrationRequested = true;
+	startAfterCalibration = true;
+	// lock now so nothing changes before the Clockwork Manager picks up the request
+	setClockworkCalibrationLock (true);
+	reportStatus ("Clockwork calibration is due: the Clockwork Manager runs the calibration queue on this "
+				  "config first, then this run starts.\r\n");
+}
+
+bool QtMainWindow::takeClockworkCalibrationRequest (std::string& configPath) {
+	lastClockworkPoll = std::chrono::steady_clock::now ();
+	if (!calibrationRequested) {
+		return false;
+	}
+	calibrationRequested = false;
+	configPath = profile.getProfileSettings ().configFilePath ();
+	return true;
+}
+
 void QtMainWindow::handlePauseToggle (){
 	if (expWorker->runningStatus ()){
 		reportErr ("Pause Toggle!");
@@ -293,7 +393,6 @@ void QtMainWindow::startExperimentThread (ExperimentThreadInput* input){
 	connect (expWorker, &ExpThreadWorker::errorExperimentFinish, this, &QtMainWindow::onFatalError);
 	connect (expWorker, &ExpThreadWorker::expParamsSet, this->auxWin, &QtAuxiliaryWindow::updateExpActiveInfo);
 	connect(expWorker, &ExpThreadWorker::expCalibrationsSet, this->auxWin, &QtAuxiliaryWindow::updateCalActiveInfo, Qt::BlockingQueuedConnection); // want expthread wait untill cal is set
-	connect(expWorker, &ExpThreadWorker::startInExpCalibrationTimer, &(this->mainOptsCtrl), &MainOptionsControl::startInExpCalibrationTimer, Qt::BlockingQueuedConnection);
 
 	connect (expThread, &QThread::started, expWorker, &ExpThreadWorker::process);
 	connect (expThread, &QThread::finished, expWorker, &QObject::deleteLater);
@@ -326,7 +425,6 @@ DataLogger& QtMainWindow::getLogger () { return logger; }
 void QtMainWindow::fillMasterThreadInput (ExperimentThreadInput* input){
 	input->sleepTime = debugger.getOptions ().sleepTime;
 	input->profile = profile.getProfileSettings ();
-	input->calInterrupt = mainOptsCtrl.interruptPointer();
 }
 
 void QtMainWindow::logParams (DataLogger* logger, ExperimentThreadInput* input){
@@ -382,6 +480,19 @@ void QtMainWindow::onFatalError (QString finMsg){
 	// resetting things.
 	std::string msgText = "Exited with Error!\nPassively Outputting Default Waveform.";
 	auxWin->handleNormalFin();
+	// Abort and error exits come through here, not onNormalFinish, so stop the Hamamatsu as well:
+	// otherwise its grabber keeps waiting for triggers that will never come. Only if it's actually
+	// running. A user abort (message carries ExpThreadWorker's "ABORTED!" text) asks whether to delete
+	// the data file; a genuine error exit keeps the file without prompting.
+	try {
+		if (hamamatsuWin->cameraIsRunning ()) {
+			const bool userAborted = finMsg.contains ("ABORTED!");
+			hamamatsuWin->abortCameraRun (userAborted);
+		}
+	}
+	catch (ChimeraError& err) {
+		reportErr (err.qtrace ());
+	}
 	changeShortStatusColor ("R");
 	reportErr ("EXITED WITH ERROR!\n");
 	reportStatus ("EXITED WITH ERROR!\nInitialized Default Waveform\r\n");

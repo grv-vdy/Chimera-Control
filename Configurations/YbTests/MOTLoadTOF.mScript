@@ -4,10 +4,9 @@ off: greenmot
 off: pushbeam
 off: blue3dmot
 dac: blue2dmot blue2dmotpower
-off: greennarrow
 off: blueimg
 off: blueimgshutter
-off: absimg
+off: blueswitch
 on: nrshutter
 off: nrlattice
 
@@ -17,8 +16,8 @@ dac: biasz (biasz+biaszoff)
 dac: blue3dmot blue3dmotpower
 dac: greenmot greenmotpower
 dac: pushbeam bluepushpower
+dac: blueswitchpower 0
 dac: blueimg 0
-dac: absimage 0
 
 
 dac: nrlattice 0
@@ -39,7 +38,8 @@ off: blue3dmot
 
 on: scopetrigger
 
-dac: absimage absimgpower
+dac: blueswitchpower absimgpower
+dac: blueimg blueimgpower
 t += 4
 
 
@@ -50,27 +50,32 @@ t += motreleasetime
 
 on: mako1
 t += 0.1
-on: absimg
+on: blueswitch
+on: blueimg
 t += absimagetime
-off: absimg
+off: blueswitch
+off: blueimg
 t += 0.1
 off: mako1
 
 % make sure to destoroy atom
 t += 0.3
-on: absimg
+on: blueswitch
+on: blueimg
 t += 40
-off: absimg
+off: blueswitch
+off: blueimg
 t += 1
-off: latmove1
-off: latmove2
 
-% img 2
+
+%%img 2
 on: mako1
 t += 0.1
-on: absimg
+on: blueswitch
+on: blueimg
 t += absimagetime
-off: absimg
+off: blueswitch
+off: blueimg
 t += 0.1
 off: mako1
 t += 0.1

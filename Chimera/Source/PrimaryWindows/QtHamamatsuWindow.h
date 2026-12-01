@@ -138,7 +138,7 @@ class QtHamamatsuWindow : public IChimeraQtWindow{
         chronoTimes imageTimes, imageGrabTimes, mainThreadStartTimes, crunchSeesTimes, crunchFinTimes;
         unsigned mostRecentPicNum = 0;
         unsigned currentPictureNum = 0;
-        std::vector<Matrix<long>> currentRawPictures; // store pictures within one experiment cycle
+        std::vector<Matrix<uint16_t>> currentRawPictures; // raw 16-bit pictures within one experiment cycle
         Matrix<long> avgBackground;
     Q_SIGNALS:
         //void newImage (NormalImage);
@@ -148,7 +148,9 @@ class QtHamamatsuWindow : public IChimeraQtWindow{
         LRESULT onCameraCalFinish (WPARAM wParam, LPARAM lParam);
         // Called (blocking) by the experiment thread at run start: arm the camera + start the grabber so
         // it's ready before the sequence triggers. Never throws/hangs into the experiment thread.
-        void prepareForExperiment (unsigned repetitions, unsigned variations);
+        // repFirst and the parameters' shuffle index map each picture to its true repetition/variation.
+        void prepareForExperiment (unsigned repetitions, unsigned variations, bool repFirst,
+                                   std::vector<parameterType> params);
         void handlePrepareForAcq (HamamatsuRunSettings* lparam, analysisSettings aSettings);
         void completePlotterStart ();
         void completeCruncherStart ();

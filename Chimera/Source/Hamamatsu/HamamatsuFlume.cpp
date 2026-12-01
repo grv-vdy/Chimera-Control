@@ -9,11 +9,8 @@
 
 HamamatsuFlume::HamamatsuFlume()
 {
-	std::string errorMessage;
-	if (HAM_SAFEMODE)
-	{
-		errorMessage = "Hamamatsu Camera is in SAFEMODE: Initialization Not attempted.";
-	}
+	// Safe mode: never touch the camera (like the Mako); handles stay NULL.
+	if (HAM_SAFEMODE) return;
 
 	try
 	{
@@ -92,6 +89,14 @@ void HamamatsuFlume::waitForAcquisition(DCAMERR& err)
 		waitstart.eventmask = DCAMWAIT_CAPEVENT_FRAMEREADY;
 		waitstart.timeout = 1000;
 		err = dcamwait_start(hwait, &waitstart);
+	}
+}
+
+void HamamatsuFlume::abortWait()
+{
+	if (!HAM_SAFEMODE && hwait != NULL)
+	{
+		dcamwait_abort(hwait);
 	}
 }
 

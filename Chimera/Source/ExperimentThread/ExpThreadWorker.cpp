@@ -68,16 +68,12 @@ void ExpThreadWorker::experimentThreadProcedure () {
 		}
 		calculateAdoVariations (expRuntime);
 
-		/// In-Experiment calibration
-		calibrationOptionReport(expRuntime);
-		inExpCalibrationProcedure(expRuntime, true/*false*/);
-		emit startInExpCalibrationTimer();
-
 		/// Anaylsis preparation
 		emit prepareAnalysis();
 		// Arm the Hamamatsu camera + start its grabber before the sequence runs (the slot no-ops if the
 		// camera isn't being controlled). Blocking so the sequence doesn't start triggering until it's armed.
-		emit prepareHamamatsuCamera(expRuntime.repetitions, input->numVariations);
+		emit prepareHamamatsuCamera(expRuntime.repetitions, input->numVariations,
+									expRuntime.mainOpts.repetitionFirst, expRuntime.expParams);
 		emit notification("Enabling real time analysis \r\n", 1);
 
 		runConsistencyChecks (expRuntime.expParams, input->calibrations);
@@ -111,7 +107,6 @@ void ExpThreadWorker::experimentThreadProcedure () {
 				
 				emit notification("Running Experiment.\n");
 				for (const auto& repInc : range(expRuntime.repetitions)) {
-					inExpCalibrationRun(expRuntime);
 					emit notification(qstr("Starting Repetition #" + qstr(repInc) + "\n"), 2);
 					for (auto& device : input->devices.list) {
 						if (device.get().getDelim().find("WIESERLABS_DDS") != std::string::npos) {
@@ -135,7 +130,6 @@ void ExpThreadWorker::experimentThreadProcedure () {
 				emit notification(qstr("Starting Repetition #" + qstr(repInc) + "\n"), 0);
 				emit repUpdate(repInc);
 				for (const auto& variationInc : range(determineVariationNumber(expRuntime.expParams))) {
-					inExpCalibrationRun(expRuntime);
 					emit notification("Programming Devices for Variation...\n", 2);
 					qDebug() << "Programming Devices for Variation"<< variationInc;
 					std::vector<IDeviceCore*> activeDevices;
@@ -1251,89 +1245,6 @@ void ExpThreadWorker::deviceNormalFinish (IDeviceCore& device) {
 	}
 	else {
 		emit updateBoxColor ("Dark gray", device.getDelim ().c_str ());
-	}
-}
-
-void ExpThreadWorker::calibrationOptionReport(const ExpRuntimeData& runtime)
-{	
-	// this should be placed after the first deviceCalculateVariations and calculateAdoVariations
-	bool calUsed = false;
-	for (auto& cal : input->calibrations) {
-		calUsed = calUsed || cal.result.active;
-	}
-	if (!runtime.mainOpts.inExpCalibration && calUsed) {
-		emit notification("Calibration is used in the experiment. In-Exp calibration is NOT enabled.\r\n", 0);
-	}
-	else if (runtime.mainOpts.inExpCalibration && !calUsed) {
-		emit warn("Calibration is NOT used in the experiment but In-Exp calibration is enabled. Please make sure this is what you really want.\r\n", 0);
-	}
-	else if (!runtime.mainOpts.inExpCalibration && !calUsed) {
-		emit notification("Calibration is NOT used in the experiment. In-Exp calibration is NOT enabled.\r\n", 0);
-	}
-	else if (runtime.mainOpts.inExpCalibration && calUsed) {
-		emit notification("Calibration is used in the experiment. In-Exp calibration is enabled.\r\n", 0);
-	}
-}
-
-void ExpThreadWorker::inExpCalibrationProcedure(ExpRuntimeData& runtime, bool calibrateOnlyExpActive)
-{
-	// this should be placed after the first deviceCalculateVariations and calculateAdoVariations
-	if (!runtime.mainOpts.inExpCalibration) {
-		return;
-	}
-	calibrateOnlyExpActive ?
-		emit notification(qstr("In-Exp Calibration: Running Only Experiment Active Calibrations.\n"), 0) :
-		emit notification(qstr("In-Exp Calibration: Running All Calibrations.\n"), 0);
-
-	emit expCalibrationsSet(input->calibrations); // blocking connection, wait for slot to return so that alway set expCal before run another inexp cal.
-	input->calManager->inExpRunAllThreaded(this, calibrateOnlyExpActive);
-	std::unique_lock<std::mutex> lock(input->calManager->calLock());
-	input->calManager->calConditionVariable().wait(lock, [this] {
-		return !input->calManager->isCalibrationRunning(); });
-	lock.unlock();
-	emit notification("In-Exp Calibration: Finished calibration and proceed to recalculate variations", 1);
-
-	input->calibrations = input->calManager->getCalibrationInfo();
-	for (auto& cal : input->calibrations) {
-		if (cal.active && !cal.calibrated && cal.result.active) {
-			emit warn("In-Exp calibration failed for " + qstr(cal.result.calibrationName) + ". Falling back to the previous calibration result.\r\n", 0);
-		}
-		else if (cal.active && !cal.calibrated && !cal.result.active) {
-			emit warn("In-Exp calibration failed for " + qstr(cal.result.calibrationName) + ". But this is not used in the experiment.\r\n", 1);
-		}
-	}
-
-	auto variations = determineVariationNumber(runtime.expParams);
-	repeatManager& repeatMgr = *(repeatMgrPtr.get());
-	emit notification("Calcualting Repeat Manager variations...\n", 2);
-	repeatMgr.calculateVariations(runtime.expParams);
-	emit notification("In-Exp Calibration: Re-Calcualting DO system variations...\n", 2);
-	input->ttls.calculateVariations(runtime.expParams, this);
-	emit notification("In-Exp Calibration: Re-Calcualting AO system variations...\n", 2);
-	input->ao.calculateVariations(runtime.expParams, this, input->calibrations);
-	emit notification("Constructing repeatitions for DO system...\n", 2);
-	input->ttls.constructRepeats(repeatMgr);
-	emit notification("Constructing repeatitions for AO system...\n", 2);
-	input->ao.constructRepeats(repeatMgr);
-
-	emit notification("In-Exp Calibration: Preparing DO, AO,for experiment and Running final ado checks...\n", 1);
-	std::string warnings;
-	for (auto variationInc : range(variations)) {
-		double& currLoadSkipTime = loadSkipTimes[variationInc];
-		currLoadSkipTime = convertToTime(loadSkipTime, runtime.expParams, variationInc);
-		input->aoSys.standardExperimentPrep(variationInc, runtime.expParams, currLoadSkipTime);
-		input->ttlSys.standardExperimentPrep(variationInc, currLoadSkipTime, runtime.expParams);//make sure this is the last one, since offsetlock can insert in ttl sequence 
-		input->ao.checkTimingsWork(variationInc);
-	}
-	emit warn(qstr(warnings), 2);
-	emit notification("In-Exp Calibration: Finished Re-Calcualting DAC system variations", 1);
-}
-
-void ExpThreadWorker::inExpCalibrationRun(ExpRuntimeData& runtime)
-{
-	if (input->calInterrupt->load()) {
-		input->calInterrupt->store(false);
-		inExpCalibrationProcedure(runtime, true);
 	}
 }
 

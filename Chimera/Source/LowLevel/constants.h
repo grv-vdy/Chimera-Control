@@ -147,7 +147,7 @@
 	const std::array<unsigned int, STATICDDS_NUMBER> STATICDDS_BAUDRATE = {9600, 9600, 9600, 9600, 9600, 9600, 9600};
 
 	//hamamatsu qcmos
-	const bool HAM_SAFEMODE = false;
+	const bool HAM_SAFEMODE = true;
 
 	//Elliptec rotation stage
 	const bool ELLIPTEC_SAFEMODE = true;

@@ -32,7 +32,7 @@ class DataLogger : public IChimeraSystem {
 		
 
 		void writeMakoPic(std::vector<double> image, int width, int height, CameraInfo::name name);
-		void writeHamamatsuPic(const Matrix<long>& image, const imageParameters& dims);
+		void writeHamamatsuPic(const Matrix<uint16_t>& image, const imageParameters& dims);
 		void writeTemperature(std::pair<std::vector<long long>, std::vector<double>> timedata, std::string identifier );
 		void writePressure(std::pair<std::vector<long long>, std::vector<double>> timedata, std::string identifier, InfluxDataUnitType::mode unit);
 		void writeVolts ( unsigned currentVoltNumber, std::vector<float64> data );
@@ -69,6 +69,8 @@ class DataLogger : public IChimeraSystem {
 		H5::DataSet writeDataSet (std::vector<float> data, std::string name, H5::Group& group);
 		H5::DataSet writeDataSet (std::vector<long long> data, std::string name, H5::Group& group);
 		H5::DataSet writeDataSet (std::vector<unsigned __int64> data, std::string name, H5::Group& group);
+		// 16-bit camera pixels, written straight from the caller's buffer (no copy / widening).
+		H5::DataSet writeDataSet (const uint16_t* data, size_t count, std::string name, H5::Group& group);
 		H5::DataSet writeDataSet (std::string data, std::string name, H5::Group& group);
 		H5::DataSet writeDataSet (std::vector<std::string> dataVec, std::string name, H5::Group& group);
 		void writeAttribute (double data, std::string name, H5::DataSet& dset);

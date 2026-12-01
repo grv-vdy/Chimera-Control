@@ -105,11 +105,8 @@ void MainOptionsControl::setOptions ( mainOptions opts ){
 	currentOptions = opts;
 	randomizeVariationsButton->setChecked( currentOptions.randomizeVariations );
 	repetitionFirstButton->setChecked(currentOptions.repetitionFirst);
-	inExpCalControl->inExpCalibrationButton->setChecked(currentOptions.inExpCalibration);
-	inExpCalControl->inExpCalibrationDurationEdit->setText(qstr(currentOptions.inExpCalInterval, 2));
-	if (inExpCalControl->inExpCalibrationButton->isChecked()) {
-		inExpCalControl->timer->start(int(currentOptions.inExpCalInterval * 60 * 1000));
-	}
+	// does not reset a running timer: the Clockwork Manager opens a config before every run
+	inExpCalControl->setFromConfig(currentOptions.inExpCalibration, currentOptions.inExpCalInterval);
 	atomThresholdForSkipEdit->setText( qstr ( currentOptions.atomSkipThreshold ) );
 }
 
@@ -133,30 +130,12 @@ mainOptions MainOptionsControl::getOptions(){
 	return currentOptions;
 }
 
-void MainOptionsControl::startInExpCalibrationTimer()
+bool MainOptionsControl::clockworkCalibrationDue()
 {
-	if (inExpCalControl->inExpCalibrationButton->isChecked()) {
-		double interval;
-		try {
-			interval = boost::lexical_cast<double>(str(inExpCalControl->inExpCalibrationDurationEdit->text()));
-		}
-		catch (boost::bad_lexical_cast&) { 
-			thrower("Invalid InExpCalibration Duration ??? This should not happen.");
-		}
-		if (inExpCalControl->inExpCalibrationButton->isChecked() != currentOptions.inExpCalibration ||
-			fabs(interval - currentOptions.inExpCalInterval) > 1e6 * DBL_EPSILON) {
-			thrower("Inconsistent InExpCalibration Option or Duration ??? This is a low level bug.");;
-		}
-		inExpCalControl->interrupt = false;
-		inExpCalControl->timer->start(int(interval * 60 * 1000));
-	}
-	else {
-		inExpCalControl->timer->stop();
-		inExpCalControl->interrupt = false;
-	}
+	return inExpCalControl->inExpCalibrationButton->isChecked() && inExpCalControl->isDue();
 }
 
-std::atomic<bool>* MainOptionsControl::interruptPointer()
+void MainOptionsControl::finishClockworkCalibration()
 {
-	return &inExpCalControl->interrupt;
+	inExpCalControl->restart();
 }

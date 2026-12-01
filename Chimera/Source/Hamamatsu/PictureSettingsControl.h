@@ -83,7 +83,9 @@ class PictureSettingsControl : public QWidget
 		//QLabel* transfModeLabel;
 		//CQComboBox* transformationModeCombo;
 		// 
-		std::vector<CQLineEdit*> exposureEdits;
+		// One exposure for every picture: in Edge trigger the camera is programmed once when armed, and the
+		// same exposure applies to all frames (no per-picture / per-frame reprogramming).
+		CQLineEdit* exposureEdit = nullptr;
 		std::vector<CQLineEdit*> thresholdEdits;
 		std::vector<CQCheckBox*> displayChecks;
 };

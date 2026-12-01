@@ -81,10 +81,6 @@ class ExpThreadWorker : public QObject
 		void deviceCalculateVariations (IDeviceCore& device, std::vector<parameterType>& expParams);
 		void deviceNormalFinish (IDeviceCore& device);
 
-		/*In-Exp calibration stuff*/
-		void calibrationOptionReport(const ExpRuntimeData& runtime);
-		void inExpCalibrationProcedure(ExpRuntimeData& runtime, bool calibrateOnlyExpActive);
-		void inExpCalibrationRun(ExpRuntimeData& runtime);
 
 		
 		// I've forgotten why there are two of these. 
@@ -113,7 +109,10 @@ class ExpThreadWorker : public QObject
         // Fires once at experiment start so the Hamamatsu window can arm the camera + start its grabber
         // before the sequence begins triggering. Carries the run's repetition/variation counts so the
         // camera captures the right total number of frames. Blocking so the exp thread waits until armed.
-        void prepareHamamatsuCamera (unsigned repetitions, unsigned variations);
+        // repFirst and params (for the Randomize Variations shuffle index) let it label each picture with
+        // its true repetition/variation.
+        void prepareHamamatsuCamera (unsigned repetitions, unsigned variations, bool repFirst,
+                                     std::vector<parameterType> params);
 		void prepareAnalysis();
         void plot_Xvals_determined (std::vector<double>);
         void doAoOlData (const std::vector<std::vector<plotDataVec>>& doData,
@@ -123,7 +122,6 @@ class ExpThreadWorker : public QObject
         void errorExperimentFinish (QString, profileSettings);
 		void expParamsSet (std::vector<parameterType> expParams);
 		void expCalibrationsSet (std::vector<calSettings> calibrations);
-		void startInExpCalibrationTimer();
         void mainProcessFinish (); 
 
     private:

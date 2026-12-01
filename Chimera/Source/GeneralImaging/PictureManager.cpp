@@ -33,7 +33,7 @@ void PictureManager::setSoftwareAccumulationOptions (const std::vector<softwareA
 	}
 }
 
-void PictureManager::drawBitmap (Matrix<long> picData, std::pair<int,int> minMax, unsigned whichPicCtrl,
+void PictureManager::drawBitmap (const Matrix<long>& picData, std::pair<int,int> minMax, unsigned whichPicCtrl,
 	std::vector<atomGrid> grids, unsigned pictureNumber, 
 	bool includingAnalysisMarkers, QPainter& painter){
 	if (whichPicCtrl >= pictures.size()) {

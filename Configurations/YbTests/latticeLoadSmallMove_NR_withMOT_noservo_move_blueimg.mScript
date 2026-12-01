@@ -4,10 +4,9 @@ off: greenmot
 off: pushbeam
 off: blue3dmot
 dac: blue2dmot blue2dmotpower
-off: nrshutter
+on: nrshutter
 off: greennarrow
 off: blueimg
-off: greenimg
 off: blueimgshutter
 
 dac: bias1 (bias1+biasx+biasy)
@@ -17,30 +16,24 @@ dac: blue3dmot blue3dmotpower
 dac: greenmot greenmotpower
 dac: pushbeam bluepushpower
 dac: blueimg 0
-dac: greenimg 0
-
-dac: latticedown 0
-dac: latticeup 0
 dac: nrlattice 0
 off: nrlattice
 off: lattice
-%pulseon: dds0 0.1
-%pulseon: dds1 0.1
-pulseon: makoshutter 1 %close
 
 
 
 
 t += 1
 
-dac: nrlattice 0.5
+dac: nrlattice nrlatdepth
 
 
 t += 100
 on: pushbeam
 on: greenmot
 on: blue3dmot
-
+on: lattice
+on: nrlattice
 
 t += coreshellloadtime
 
@@ -48,31 +41,15 @@ t += coreshellloadtime
 t += 1
 off: pushbeam
 off: blue3dmot
+off: nrlattice
 
-%----------motramp
-dacramp: greenmot greenmotpower greenmotpowerlow 1
-t += 1
-%dacramp: bias1 (bias1+biasxfix) (bias1+biasx+biasy) 1
-%dacramp: bias2 (bias2-biasxfix) (bias2-biasx+biasy) 1
-%dacramp: biasz (biasz+biaszofffix) (biasz+biaszoff) 1
-on: greennarrow
-dac: nrlattice nrlatdepth
-t += 3
-
-
-t += latloadtime %thermalize mot see 260225
+t += cooltime %thermalize mot see 260225
 
 
 
 on: nrlattice
-on: lattice
-%----------release mot
 
-
-%dacramp: nrlattice 0 nrlatdepth nrlatramptime
-%t += 2.5
-%off: greenmot
-t += handofftime
+t += overlaptime
 off: greenmot
 %on: scopetrigger
 t += 0.001

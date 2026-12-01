@@ -19,7 +19,7 @@ public:
 	DCAMAPI_INIT apiinit;
 	DCAMDEV_OPEN devopen;
 	DCAMWAIT_OPEN waitopen;
-	HDCAMWAIT hwait;
+	HDCAMWAIT hwait = NULL;
 	DCAMWAIT_START waitstart;
 
 	// THIS CLASS IS NOT COPYABLE.
@@ -33,6 +33,8 @@ public:
 	void startAcquisition();
 	void abortAcquisition();
 	void waitForAcquisition(DCAMERR& err);
+	// Release any thread blocked in dcamwait_start (it returns DCAMERR_ABORT). Never throws.
+	void abortWait();
 
 	// Image operations
 	void getAcquisitionProgress(long& seriesNumber);
@@ -68,7 +70,7 @@ public:
 	void setCoolerMode(const std::string& mode);
 
 	// SDK handles (accessible by core class)
-	HDCAM hdcam;
+	HDCAM hdcam = NULL;
 
 private:
 	

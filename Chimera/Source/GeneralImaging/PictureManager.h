@@ -24,7 +24,7 @@ class PictureManager : public QWidget
 		void setPalletes(const std::vector<int>& palleteIds);
 		void setSoftwareAccumulationOptions ( const std::vector<softwareAccumulationOption>& opts );
 		// draw pictures...
-		void drawBitmap (Matrix<long> picData, std::pair<int, int> minMax, unsigned whichPicCtrl,
+		void drawBitmap (const Matrix<long>& picData, std::pair<int, int> minMax, unsigned whichPicCtrl,
 						 std::vector<atomGrid> grids, unsigned pictureNumber,
 						 bool includingAnalysisMarkers, QPainter& painter);
 		void createPalettes( );

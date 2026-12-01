@@ -34,8 +34,10 @@ struct HamamatsuRunSettings
 	ULONGLONG repetitionsPerVariation = 1;
 	bool repFirst = false;
 	ULONGLONG totalVariations = 1;
-	unsigned __int64 totalPicsInVariation();
-	unsigned long long totalPicsInExperiment();
+	// randomized variations: the true variation run as the n-th one (empty: not randomized)
+	std::vector<size_t> variationShuffleIndex;
+	unsigned __int64 totalPicsInVariation() const;
+	unsigned long long totalPicsInExperiment() const;
 	//
 	int temperatureSetting = -20;
 	//

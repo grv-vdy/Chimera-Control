@@ -35,11 +35,28 @@ void MessageConsumer::consume()
         
         // Process the message
         std::string timeStamp = getCurrentDateTime();
-        emit logMessage(qstr(timeStamp + ": " + data.msg));
+        // the idle Clockwork Manager polls this every few seconds; logging it would flood the display
+        bool quietPoll = stratWith(message, "Is-Calibration-Requested?");
+        if (!quietPoll) {
+            emit logMessage(qstr(timeStamp + ": " + data.msg));
+        }
 
-        if (stratWith(message, "Error")) { 
+        if (stratWith(message, "Error")) {
             //emit error(qstr(message), 0);
             continue;
+        }
+        else if (quietPoll) {
+            // a manual run (F5) is waiting for the calibration queue: reply with the config to calibrate on
+            bool requested = false;
+            std::string configPath;
+            QMetaObject::invokeMethod(&modulator_, [&]() {
+                modulator_.takeClockworkCalibrationRequest(requested, configPath, status);
+                }, Qt::BlockingQueuedConnection);
+            std::string reply = requested ? "TRUE\t" + configPath : "FALSE";
+            if (requested) {
+                emit logMessage(qstr(timeStamp + ": Clockwork Manager picked up the calibration request for " + configPath));
+            }
+            connection->do_write(compileReply(reply + "\tFinished asking if calibration is requested", status));
         }
         else if (stratWith(message, "Open-Configuration")) {
             auto args = getArguments(message, 1, argValid, connection);
@@ -104,6 +121,26 @@ void MessageConsumer::consume()
                 }, Qt::BlockingQueuedConnection);
             std::string isRunningStr = isRunning ? "TRUE" : "FALSE";
             connection->do_write(compileReply(isRunningStr + "\tFinished asking if calibration is running", status));
+        }
+        else if (stratWith(message, "Is-Calibration-Due?")) {
+            bool isDue;
+            QMetaObject::invokeMethod(&modulator_, [&]() {
+                modulator_.isClockworkCalibrationDue(isDue, status);
+                }, Qt::BlockingQueuedConnection);
+            std::string isDueStr = isDue ? "TRUE" : "FALSE";
+            connection->do_write(compileReply(isDueStr + "\tFinished asking if clockwork calibration is due", status));
+        }
+        else if (stratWith(message, "Begin-Calibration-Lock")) {
+            QMetaObject::invokeMethod(&modulator_, [&]() {
+                modulator_.setClockworkCalibrationLock(true, status);
+                }, Qt::BlockingQueuedConnection);
+            connection->do_write(compileReply("Finished locking Chimera for calibration", status));
+        }
+        else if (stratWith(message, "End-Calibration-Lock")) {
+            QMetaObject::invokeMethod(&modulator_, [&]() {
+                modulator_.setClockworkCalibrationLock(false, status);
+                }, Qt::BlockingQueuedConnection);
+            connection->do_write(compileReply("Finished unlocking Chimera after calibration", status));
         }
         else if (stratWith(message, "Set-Static-DDS")) {
             auto args = getArguments(message, 2, argValid, connection);
