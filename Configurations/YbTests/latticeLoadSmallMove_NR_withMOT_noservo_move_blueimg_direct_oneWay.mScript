@@ -86,7 +86,7 @@ t += cell_lat_time
 off: latmove1
 off: latmove2
 on: mako2
-%on: pixis_trg
+on: pixis_trg
 off: blueimg
 on: blueimgshutter
 t += 4
@@ -99,7 +99,7 @@ off: blueimg
 off: blueswitch
 off: imagepulse
 off: mako2
-%off: pixis_trg
+off: pixis_trg
 off: blueimgshutter
 t += 4
 on: blueimg
@@ -113,7 +113,7 @@ on: lattice
 off: scopetrigger
 
 on: mako2
-%on: pixis_trg
+on: pixis_trg
 off: blueimg
 on: blueimgshutter
 t += 4
@@ -125,7 +125,7 @@ off: blueimg
 off: blueswitch
 off: imagepulse
 off: mako2
-%off: pixis_trg
+off: pixis_trg
 off: blueimgshutter
 t += 4
 on: blueimg

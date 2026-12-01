@@ -286,8 +286,6 @@ std::pair<unsigned, unsigned> PictureControl::getSliderLocations(){
  * picture. Does not draw the grid.
  */
 void PictureControl::recalculateGrid(imageParameters newParameters){
-	// not strictly necessary.
-	grid.clear();
 	// find the maximum dimension.
 	unofficialImageParameters = newParameters;
 	double widthPicScale;
@@ -325,22 +323,9 @@ void PictureControl::recalculateGrid(imageParameters newParameters){
 	pictureArea.setTop (mid.y () - height / 2);
 	pictureArea.setBottom (mid.y () + height / 2);
 
-	grid.resize(newParameters.widthBinned());
-	for (unsigned colInc = 0; colInc < grid.size(); colInc++){
-		grid[colInc].resize(newParameters.heightBinned());
-		for (unsigned rowInc = 0; rowInc < grid[colInc].size(); rowInc++){
-			// for all 4 pictures...
-			grid[colInc][rowInc].setLeft(int(pictureArea.left()
-											 + (double)(colInc+1) * (pictureArea.right () - pictureArea.left ())
-											 / (double)grid.size( ) + 2));
-			grid[colInc][rowInc].setRight(int(pictureArea.left()
-				+ (double)(colInc + 2) * (pictureArea.right () - pictureArea.left ()) / (double)grid.size() + 2));
-			grid[colInc][rowInc].setTop(int(pictureArea.top ()
-				+ (double)(rowInc)* (pictureArea.bottom () - pictureArea.top ()) / (double)grid[colInc].size()));
-			grid[colInc][rowInc].setBottom(int(pictureArea.top()
-				+ (double)(rowInc + 1)* (pictureArea.bottom () - pictureArea.top ()) / (double)grid[colInc].size()));
-		}
-	}
+	// Just record the dimensions; no per-pixel rectangles are built.
+	dataWidth = static_cast<unsigned>(newParameters.widthBinned());
+	dataHeight = static_cast<unsigned>(newParameters.heightBinned());
 }
 
 /* 
@@ -406,7 +391,6 @@ void PictureControl::drawBitmap ( const Matrix<long>& picData, std::tuple<bool, 
 	mostRecentAutoscaleInfo = autoScaleInfo;
 	int pixelsAreaWidth = pictureArea.right () - pictureArea.left () + 1;
 	int pixelsAreaHeight = pictureArea.bottom () - pictureArea.top () + 1;
-	int dataWidth = grid.size ( );
 	// first element containst whether autoscaling or not.
 	//long colorRange;
 	//if ( std::get<0> ( autoScaleInfo ) ){
@@ -421,11 +405,10 @@ void PictureControl::drawBitmap ( const Matrix<long>& picData, std::tuple<bool, 
 	//	//minColor = sliderMin.getValue ( );
 	//}
 	// assumes non-zero size...
-	if ( grid.size ( ) == 0 ){
+	if ( dataWidth == 0 || dataHeight == 0 ){
 		thrower  ( "Tried to draw bitmap without setting grid size!" );
 	}
-	int dataHeight = grid[ 0 ].size ( );
-	int totalGridSize = dataWidth * dataHeight;
+	const size_t totalGridSize = static_cast<size_t>(dataWidth) * dataHeight;
 	if ( picData.size ( ) != totalGridSize ){
 		thrower  ( "Picture data didn't match grid size!" );
 	}
@@ -503,7 +486,7 @@ void PictureControl::drawBitmap ( const Matrix<long>& picData, std::tuple<bool, 
 }
 
 void PictureControl::setHoverValue( ){
-	int loc = (grid.size( ) - 1 - selectedLocation.column) * grid.size( ) + selectedLocation.row;
+	int loc = (dataWidth - 1 - selectedLocation.column) * dataWidth + selectedLocation.row;
 	if ( loc >= mostRecentImage_m.size( ) )	{
 		return;
 	}
@@ -521,33 +504,15 @@ void PictureControl::handleMouse (QMouseEvent* event){
  * is displayed. 
  */
 void PictureControl::drawGrid(QPainter& painter){
-	if (!active){
-		return;
-	}
-	if (grid.size() != 0){
-		// hard set to 5000. Could easily change this to be able to see finer grids. Tested before and 5000 seems 
-		// reasonable.
-		if (grid.size() * grid.front().size() > 5000){
-			return;
-		}
-	}
-	// draw rectangles indicating where the pixels are.
-	for (unsigned columnInc = 0; columnInc < grid.size(); columnInc++){
-		for (unsigned rowInc = 0; rowInc < grid[columnInc].size(); rowInc++){
-			unsigned pixelRow = picScaleFactor * grid[columnInc][rowInc].top();
-			unsigned pixelColumn = picScaleFactor * grid[columnInc][rowInc].left();
-			QRect rect = QRect (QPoint (pixelColumn, pixelRow),
-						 QPoint (pixelColumn + picScaleFactor - 2, pixelRow + picScaleFactor - 2));
-			painter.drawRect (rect);
-		}
-	}
+	// Per-pixel outlines were purely cosmetic and are no longer drawn (the per-pixel grid was removed).
+	UNREFERENCED_PARAMETER(painter);
 }
 
 /*
  * draws the circle which denotes the selected pixel that the user wants to know the counts for. 
  */
 void PictureControl::drawCircle(coordinate selectedLocation, QPainter& painter){
-	if (grid.size() == 0){
+	if (dataWidth == 0){
 		// this hasn't been set yet, presumably this got called by the camera window as the camera window
 		// was drawing itself before the control was initialized.
 		return;

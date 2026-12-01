@@ -285,6 +285,12 @@ void QtHamamatsuWindow::windowOpenConfig (ConfigStream& configFile){
 	if (ConfigSystem::sectionExists (configFile, hamamatsu.getDelim ())) {
 		try	{
 			ConfigSystem::stdGetFromConfig (configFile, hamamatsu, camSettings);
+			// The ROI is saved in its own CAMERA_IMAGE_DIMENSIONS section, which used to never be read back (the
+			// ROI came from whatever the camera core last had). Load it from the file.
+			if (ConfigSystem::sectionExists (configFile, "CAMERA_IMAGE_DIMENSIONS")) {
+				camSettings.imageSettings = ConfigSystem::stdConfigGetter (configFile, "CAMERA_IMAGE_DIMENSIONS",
+					ImageDimsControl::getImageDimSettingsFromConfig);
+			}
 			hamamatsuSettingsCtrl.setConfigSettings (camSettings);
 			hamamatsuSettingsCtrl.setImageParameters (camSettings.imageSettings);
 			hamamatsuSettingsCtrl.updateRunSettingsFromPicSettings ();
@@ -577,7 +583,7 @@ void QtHamamatsuWindow::armCameraWindow (HamamatsuRunSettings* settings){
 	}
 	pics.setNumberPicturesActive(displayPicCount);
 	pics.resetPictureStorage ();
-	pics.setParameters (settings->imageSettings);
+	// (setSinglePicture/setMultiplePictures above already applied the image parameters.)
 	redrawPictures (false);
 	hamamatsuSettingsCtrl.setRunSettings (*settings);
 	hamamatsuSettingsCtrl.setRepsPerVariation (settings->repetitionsPerVariation);

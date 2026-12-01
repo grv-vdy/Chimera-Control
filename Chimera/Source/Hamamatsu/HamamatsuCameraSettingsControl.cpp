@@ -354,15 +354,11 @@ void HamamatsuCameraSettingsControl::updateDisplays () {
 	//accumulationCycleTimeEdit->setText (qstr (optionsIn.accumulationTime * 1000.0));
 	//accumulationNumberEdit->setText (qstr (optionsIn.accumulationNumber));
 	temperatureEdit->setText (qstr (optionsIn.temperatureSetting));
-	imageDimensionsObj.setImageParametersFromInput (optionsIn.imageSettings);
-
-	//verticalShiftSpeedCombo->setCurrentIndex(optionsIn.vertShiftSpeedSetting);
-	//horizontalShiftSpeedCombo->setCurrentIndex(optionsIn.horShiftSpeedSetting);
-	//frameTransferModeCombo->setCurrentIndex(optionsIn.frameTransferMode);
-
+	// Exposure and pics-per-rep first: the ROI setter below throws on an inconsistent ROI, which used to
+	// abort this function before the exposure was ever shown.
 	picSettingsObj.setUnofficialExposures(std::vector<float>(optionsIn.exposureTimes.begin(), optionsIn.exposureTimes.end()));
 	picSettingsObj.setUnofficialPicsPerRep (optionsIn.picsPerRepetition);
-
+	imageDimensionsObj.setImageParametersFromInput (optionsIn.imageSettings);
 }
 
 

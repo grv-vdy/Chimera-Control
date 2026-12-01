@@ -6,6 +6,7 @@
 #include "PrimaryWindows/QtAuxiliaryWindow.h"
 #include "PrimaryWindows/QtScriptWindow.h"
 #include "PrimaryWindows/QtMakoWindow.h"
+#include "PrimaryWindows/QtHamamatsuWindow.h"
 #include "PrimaryWindows/QtAnalysisWindow.h"
 #include "PrimaryWindows/QtMainWindow.h"
 #include "ExcessDialogs/openWithExplorer.h"
@@ -103,6 +104,7 @@ void ConfigSystem::openConfigFromPath( std::string pathToConfig, IChimeraQtWindo
 		win->auxWin->windowOpenConfig(cStream );
 		win->makoWin1->windowOpenConfig(cStream);
 		win->makoWin2->windowOpenConfig(cStream);
+		win->hamamatsuWin->windowOpenConfig(cStream);
 		win->analysisWin->windowOpenConfig(cStream);
 		win->mainWin->windowOpenConfig(cStream );
 		win->scriptWin->updateDoAoDdsNames();
@@ -267,6 +269,7 @@ void ConfigSystem::saveConfiguration(IChimeraQtWindow* win, bool askOverwrite){
 	win->auxWin->windowSaveConfig(saveStream);
 	win->makoWin1->windowSaveConfig(saveStream);
 	win->makoWin2->windowSaveConfig(saveStream);
+	win->hamamatsuWin->windowSaveConfig(saveStream);
 	win->analysisWin->windowSaveConfig(saveStream);
 	win->mainWin->windowSaveConfig(saveStream);
 	std::ofstream configSaveFile (currentProfile.configLocation + configNameToSave + "." + CONFIG_EXTENSION);
@@ -308,6 +311,8 @@ void ConfigSystem::saveConfigurationAs(IChimeraQtWindow* win){
 	win->auxWin->windowSaveConfig(configSaveStream);
 	win->makoWin1->windowSaveConfig(configSaveStream);
 	win->makoWin2->windowSaveConfig(configSaveStream);
+	win->hamamatsuWin->windowSaveConfig(configSaveStream);
+	win->analysisWin->windowSaveConfig(configSaveStream);
 	win->mainWin->windowSaveConfig(configSaveStream);
 	// check if file already exists
 	std::ofstream configSaveFile (configurationPathToSave);

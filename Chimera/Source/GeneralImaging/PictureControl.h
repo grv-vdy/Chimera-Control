@@ -95,8 +95,11 @@ class PictureControl : public QWidget{
 		QRect pictureArea;
 		int colorIndicator;
 		QVector<QRgb> imagePalette;
-		// grid data that outlines each pixel. Used for drawing the grid, text over pixels, etc.
-		std::vector<std::vector<QRect>> grid;
+		// Image dimensions (binned) of the current picture. Replaces the old per-pixel QRect grid, which was
+		// ~150 MB per picture at full ROI, built for all 64 slots on every settings change, and only ever used
+		// for these two numbers (its pixel outlines were never drawn for images > 5000 px).
+		unsigned dataWidth = 0;
+		unsigned dataHeight = 0;
 		ImageLabel* pictureObject = nullptr;
 		QPixmap* pixmap = nullptr;
 
