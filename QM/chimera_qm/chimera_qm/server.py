@@ -45,6 +45,7 @@ class Bridge:
         self.shots_total = 0
         self.last: CompiledShot | None = None
         self._monitor: threading.Thread | None = None
+        self.server: socketserver.BaseServer | None = None
 
     # ---- commands -------------------------------------------------------
     def cmd_ping(self, _: dict) -> dict:
@@ -136,6 +137,12 @@ class Bridge:
             self._apply_static()
         return {"state": self.state, "static": self.static.to_dict(self.hw)}
 
+    def cmd_shutdown(self, _: dict) -> dict:
+        """Stop the bridge (sent by Chimera when it closes); the current OPX job is halted."""
+        if self.server is not None:
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
+        return {"stopping": True}
+
     # ---- internals ------------------------------------------------------
     def _require_not_running(self) -> None:
         if self.state == "running":
@@ -206,7 +213,9 @@ class _Server(socketserver.ThreadingTCPServer):
 
 def serve(bridge: Bridge, port: int = DEFAULT_PORT) -> _Server:
     handler = type("Handler", (_Handler,), {"bridge": bridge})
-    return _Server(("127.0.0.1", port), handler)
+    srv = _Server(("127.0.0.1", port), handler)
+    bridge.server = srv
+    return srv
 
 
 def main() -> None:

@@ -304,6 +304,8 @@
     <ClCompile Include="Source\WieserlabsDDS\WieserlabsDDSSystem.cpp">
     </ClCompile>
     <ClCompile Include="Source\WieserlabsDDS\ScriptedWieserlabsDDSWaveform.cpp" />
+    <ClCompile Include="Source\QuantumMachines\QmBridgeClient.cpp" />
+    <ClCompile Include="Source\QuantumMachines\QmCore.cpp" />
     <ClCompile Include="Source\WieserlabsDDS\WieserlabsClient.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -420,6 +422,9 @@
     <ClInclude Include="Source\WieserlabsDDS\WieserlabsDDSSettings.h" />
     <ClInclude Include="Source\WieserlabsDDS\ScriptedWieserlabsDDSWaveform.h" />
     <ClInclude Include="Source\WieserlabsDDS\WieserlabsClient.h" />
+    <ClInclude Include="Source\QuantumMachines\QmBridgeClient.h" />
+    <ClInclude Include="Source\QuantumMachines\QmCore.h" />
+    <ClInclude Include="Source\QuantumMachines\QmStructures.h" />
     <ClInclude Include="Source\WieserlabsDDS\WieserlabsBinaryClient.h" />
     <ClInclude Include="Source\ConfigurationSystems\ConfigStream.h" />
     <ClInclude Include="Source\ConfigurationSystems\MasterConfiguration.h" />

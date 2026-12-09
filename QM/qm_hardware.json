@@ -1,7 +1,7 @@
 {
   "_comment": "QM master hardware file (counterpart of Master-Configuration.txt). RF center frequencies for blue2dmot, pushbeam, blue3dmot, greencool, blueimg, greenmot come from the Valon STATIC_DDS_SYSTEM in Configurations/YbTests/tweezerloading.Config; lattice arms 100 MHz from the Siglent FM profile. blueswitch 200 MHz and nrlattice 110 MHz (from the user). ALL port numbers are still placeholders.",
   "opx": {
-    "host": "128.138.141.86",
+    "host": "192.168.105.18",
     "cluster_name": "shuckle"
   },
   "controller": "con1",

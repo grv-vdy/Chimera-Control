@@ -176,6 +176,14 @@
 /// Random other Constants
 constexpr double PI = 3.14159265358979323846264338327950288;
 
+/// Quantum Machines OPX1000 (atom loading / sorting), driven through the Python bridge in QM/chimera_qm.
+// QM_SAFEMODE = true starts the bridge with --offline: scripts are compiled and checked, the OPX is never contacted.
+// The OPX address itself lives in QM/qm_hardware.json.
+const bool QM_SAFEMODE = true;
+const std::string QM_BRIDGE_DIR = "C:/Users/yb2/Chimera-Control/QM/chimera_qm";
+const std::string QM_UV_EXE = "C:/Users/yb2/.local/bin/uv.exe";
+const unsigned short QM_BRIDGE_PORT = 9871;
+
 #ifdef CHANGES_COMPUTER
 //constexpr bool DOFTDI_SAFEMODE = true;
 constexpr bool DDS_SAFEMODE = true;

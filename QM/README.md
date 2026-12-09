@@ -1,6 +1,6 @@
 # QM (Quantum Machines OPX1000) - atom loading and sorting
 
-The NI framework in Chimera runs gates. The OPX1000 ("shuckle", 128.138.141.86) runs loading and sorting.
+The NI framework in Chimera runs gates. The OPX1000 ("shuckle", 192.168.105.18) runs loading and sorting.
 
 | Path | What |
 |---|---|
