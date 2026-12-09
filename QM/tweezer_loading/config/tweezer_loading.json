@@ -1,0 +1,215 @@
+{
+  "_comment": "Ports, RF amplitudes and RF frequencies are PLACEHOLDERS (except the lattice-arm 100 MHz center) - calibrate against RF power at each AOM before WIRING_VERIFIED = True. Timings mirror Configurations/YbTests/tweezerloading.Config.",
+  "controller": "con1",
+  "lf_fem_slots": [
+    1,
+    2
+  ],
+  "arb_ramp_comp_cc": 0,
+  "sync": {
+    "enabled": false,
+    "fem": 1,
+    "di_port": 1,
+    "threshold_v": 0.5,
+    "polarity": "RISING",
+    "deadtime_ns": 4
+  },
+  "rf_channels": {
+    "blue2dmot": {
+      "fem": 1,
+      "ao_port": 1,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.2,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "blue3dmot": {
+      "fem": 1,
+      "ao_port": 2,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.2,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "greenmot": {
+      "fem": 1,
+      "ao_port": 3,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.2,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "pushbeam": {
+      "fem": 1,
+      "ao_port": 4,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.15,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "greencool": {
+      "fem": 1,
+      "ao_port": 5,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.1,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "nrlattice": {
+      "fem": 1,
+      "ao_port": 6,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.25,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "latarm_pos": {
+      "fem": 1,
+      "ao_port": 7,
+      "frequency_hz": 100000000,
+      "amplitude_v": 0.25,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "latarm_neg": {
+      "fem": 1,
+      "ao_port": 8,
+      "frequency_hz": 100000000,
+      "amplitude_v": 0.25,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "blueimg": {
+      "fem": 2,
+      "ao_port": 1,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.2,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "blueswitch": {
+      "fem": 2,
+      "ao_port": 2,
+      "frequency_hz": 80000000,
+      "amplitude_v": 0.25,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    }
+  },
+  "dc_channels": {
+    "aod517": {
+      "fem": 2,
+      "ao_port": 3,
+      "value_v": 0.6,
+      "output_mode": "amplified",
+      "enabled": true
+    },
+    "galvo1": {
+      "fem": 2,
+      "ao_port": 4,
+      "value_v": 0.0,
+      "output_mode": "amplified",
+      "enabled": true
+    },
+    "galvo2": {
+      "fem": 2,
+      "ao_port": 5,
+      "value_v": 0.0,
+      "output_mode": "amplified",
+      "enabled": true
+    },
+    "bias1": {
+      "fem": 2,
+      "ao_port": 6,
+      "value_v": 4.4182,
+      "output_mode": "amplified",
+      "enabled": false,
+      "_note": "bias1+biasx+biasy = 3.1852+1.191+0.042 V exceeds the +/-2.5 V LF-FEM range; stays on the NI DAC until amplified/rescaled"
+    },
+    "bias2": {
+      "fem": 2,
+      "ao_port": 7,
+      "value_v": 2.0658,
+      "output_mode": "amplified",
+      "enabled": false,
+      "_note": "bias2-biasx+biasy; enable once the bias coils are moved off the NI DAC"
+    },
+    "biasz": {
+      "fem": 2,
+      "ao_port": 8,
+      "value_v": 0.873,
+      "output_mode": "amplified",
+      "enabled": false,
+      "_note": "biasz+biaszoff; enable once the bias coils are moved off the NI DAC"
+    }
+  },
+  "digital_channels": {
+    "nrshutter": {
+      "fem": 1,
+      "do_port": 1,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "scopetrigger": {
+      "fem": 1,
+      "do_port": 2,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "blueimgshutter": {
+      "fem": 2,
+      "do_port": 1,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "pixis_trg": {
+      "fem": 2,
+      "do_port": 2,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "mako2": {
+      "fem": 2,
+      "do_port": 3,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "imagepulse": {
+      "fem": 2,
+      "do_port": 4,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    }
+  },
+  "lattice_move": {
+    "_comment": "Replaces trap_36p78cm_20MHz_r10ms_g30p33ms_556nm_{pos,neg}_half.bin: latarm_pos chirps center -> center+deviation -> center, latarm_neg the mirror image.",
+    "deviation_hz": 20000000,
+    "rise_ms": 10.0,
+    "distance_cm": 36.78,
+    "wavelength_nm": 556.0,
+    "start_offset_ms": 0.0
+  },
+  "timings_ms": {
+    "init_delay_ms": 1.0,
+    "settle_ms": 100.0,
+    "coreshellloadtime_ms": 5000.0,
+    "post_load_gap_ms": 1.0,
+    "cooltime_ms": 1.0,
+    "overlaptime_ms": 5.0,
+    "release_to_move_ms": 0.001,
+    "blueshellback_ms": 8.0,
+    "lattice_move_ms": 44.0,
+    "tweezerramptime_ms": 0.5,
+    "post_transfer_hold_ms": 4.0,
+    "hold_time_ms": 10.0,
+    "shutter_open_ms": 4.0,
+    "blueimgtime_ms": 0.02,
+    "post_img_gap_ms": 4.0,
+    "camera_readout_ms": 100.0,
+    "bg_tweezer_ramp_ms": 5.0,
+    "bg_pre_hold_ms": 4.0,
+    "reset_wait_ms": 33.0,
+    "end_pad_ms": 5.0,
+    "galvo_ramp_ms": 10.0
+  }
+}

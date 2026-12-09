@@ -1,0 +1,66 @@
+[project]
+name = "jila-02-tweezer-loading"
+version = "0.1.0"
+description = "JILA OPX1000 tweezer loading sequence (non-DC RF + digital channels) in a single QuARC QUA module"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "qm-qua==1.6.0",
+  "marshmallow-polyfield==5.10",
+  "quarc==2.1.0.dev50",
+  "qmctl==0.1.159",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[project.entry-points."quarc.packages"]
+tweezer_loading = "tweezer_loading.modules"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tweezer_loading"]
+
+[tool.uv]
+prerelease = "allow"
+default-groups = ["dev"]
+find-links = ["../../../customer-jila-ak/vendor"]
+environments = [
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "sys_platform == 'linux' and platform_machine == 'aarch64'",
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+
+[tool.uv.sources]
+qm-qua = { path = "../../../customer-jila-ak/vendor/qm_qua-1.6.0-py3-none-any.whl" }
+quarc = [
+  { path = "../../../customer-jila-ak/vendor/quarc-2.1.0.dev50-cp314-cp314-manylinux_2_28_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
+  { path = "../../../customer-jila-ak/vendor/quarc-2.1.0.dev50-cp314-cp314-manylinux_2_28_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+  { path = "../../../customer-jila-ak/vendor/quarc-2.1.0.dev50-cp314-cp314-macosx_14_0_arm64.whl", marker = "sys_platform == 'darwin' and platform_machine == 'arm64'" },
+  { path = "../../../customer-jila-ak/vendor/quarc-2.1.0.dev50-cp314-cp314-win_amd64.whl", marker = "sys_platform == 'win32' and platform_machine == 'AMD64'" },
+]
+qmctl = [
+  { path = "../../../customer-jila-ak/vendor/qmctl-0.1.159-cp314-cp314-linux_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
+  { path = "../../../customer-jila-ak/vendor/qmctl-0.1.159-cp314-cp314-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+  { path = "../../../customer-jila-ak/vendor/qmctl-0.1.159-cp314-cp314-macosx_14_0_arm64.whl", marker = "sys_platform == 'darwin' and platform_machine == 'arm64'" },
+  { path = "../../../customer-jila-ak/vendor/qmctl-0.1.159-cp314-cp314-win_amd64.whl", marker = "sys_platform == 'win32' and platform_machine == 'AMD64'" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", ".quarc/build"]
+addopts = "-m 'not hardware'"
+markers = ["hardware: opt-in OPX run; never the default"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+# `quarc build` writes the generated base classes that impl/ subclasses to a hidden
+# directory; point type checkers at it.
+[tool.pyright]
+extraPaths = [".quarc/build"]
+
+[tool.mypy]
+mypy_path = ".quarc/build"

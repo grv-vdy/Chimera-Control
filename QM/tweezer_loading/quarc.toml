@@ -1,0 +1,3 @@
+[build]
+package = "tweezer_loading"
+configs = ["tweezer_loading.modules"]
