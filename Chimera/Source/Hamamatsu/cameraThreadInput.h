@@ -9,6 +9,7 @@
 #include <GeneralObjects/Queues.h>
 
 class HamamatsuCameraCore;
+class DataLogger;
 
 struct cameraThreadWorkerInput {
 	std::timed_mutex runMutex;
@@ -31,4 +32,7 @@ struct cameraThreadImageGrabberInput {
 	HamamatsuCameraCore* Hamamatsu;
 	std::atomic<bool>* cruncherThreadActive; // for terminating cruncherThread when acquisition is stopped either by user or normal finish
 	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>>* imageTimes;
+	// Experiment data file. When set, the grabber saves each frame itself (after handing it to the cruncher
+	// and display). nullptr = display only (e.g. a manual arm with no experiment running).
+	DataLogger* logger = nullptr;
 };

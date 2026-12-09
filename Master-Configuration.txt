@@ -7,7 +7,7 @@ mako1
 1
 broken
 1
-rsb1
+greencool
 1
 pixis_trg
 1
@@ -143,7 +143,7 @@ blueswitchpower
 0 - 7.3
 0
 dac0_3
-rsb1
+greencool
 0 - 2
 0
 dac0_4
@@ -167,100 +167,92 @@ galvo2
 -10 - 10
 0
 dac0_9
-biasz_old
-0 - 5
+aod517
+-9.9999 - 10
 0
-dac0_10
+
 mot
-0 - 5
+-9.9999 - 10
 0
-dac0_11
+
 blank
-0 - 2
+-9.9999 - 10
 0
-dac0_12
+
 bias1
-0 - 5
+-9.9999 - 10
 0
-dac0_13
+
 bias2
-0 - 5
+-9.9999 - 10
 0
-dac0_14
+
 biasz
-0 - 5
+-9.9999 - 10
 0
-dac0_15
+
 motcoil
--9.9 - 10
+-9.9999 - 10
 0
-dac1_0
+
 biascoilx
--9.9 - 10
+-9.9999 - 10
 0
--5.1_to_+4.5
+
 biascoily
--9.9 - 10
+-9.9999 - 10
 0
--4.5_to_+4.4
+
 biascoilz
--9.9 - 10
+-9.9999 - 10
 0
--4.5_to_+4
+
+dac20
+-9.9999 - 10
+0
+
 mw_iq_i
--4.5 - 4.5
+-9.9999 - 10
 0
--4_to+4
+
 mw_iq_q
--4.5 - 4.5
+-9.9999 - 10
 0
-dac1_5
+
 dac1_6
--9.9 - 10
+-9.9999 - 10
 0
-dac1_6
+
 electrode1
--9.9 - 10
+-9.9999 - 10
 0
-dac1_7
+
 electrode2
--9.9 - 10
+-9.9999 - 10
 0
-dac1_8
+
 electrode3
--9.9 - 10
+-9.9999 - 10
 0
-dac1_9
+
 electrode4
--9.9 - 10
+-9.9999 - 10
 0
-dac1_10
+
 electrode5
--9.9 - 10
+-9.9999 - 10
 0
-dac1_11
+
 electrode6
--9.9 - 10
+-9.9999 - 10
 0
-dac1_12
+
 electrode7
--9.9 - 10
+-9.9999 - 10
 0
-dac1_13
+
 electrode8
--9.9 - 10
+-9.9999 - 10
 0
-dac1_14
-dac1_15
--9.9 - 10
+
 0
-dac1_15
-8
-d2_cooling_resonance 1206
-d2_repump_resonance 5282
-d2_cooling_prb_resonance 1226
-d2_repump_prb_resonance 5262
-d1_lgmcooling_resonance 784
-rb87_hfsplitting 6834.682
-t_shutter 10
-t_field_settling 750

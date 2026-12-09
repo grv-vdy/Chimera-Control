@@ -16,6 +16,7 @@
 #include <vector>
 #include <string>
 #include <functional>
+#include <mutex>
 
 class AoSystem;
 struct ExperimentThreadInput;
@@ -59,6 +60,10 @@ class DataLogger : public IChimeraSystem {
 		std::string getMostRecentDateString ( );
 		// the core file.
 		H5::H5File file;
+		// Guards `file` / `fileIsOpen`: Hamamatsu frames are written from the camera grabber thread while other
+		// threads write to and close the same file. Every DataLogger entry point that touches the file locks it.
+		// Recursive because some entry points call others.
+		std::recursive_mutex fileMutex;
 		// a bunch of overloaded wrapper functions for making the main "log" functions above much cleaner.
 		H5::DataSet writeDataSet (bool data, std::string name, H5::Group& group);
 		H5::DataSet writeDataSet (unsigned data, std::string name, H5::Group& group);

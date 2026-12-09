@@ -260,6 +260,42 @@ void HamamatsuCameraCore::programSettings()
 	setCameraMode();
 }
 
+void HamamatsuCameraCore::resetFramesDone(bool armed)
+{
+	std::lock_guard<std::mutex> lock(framesDoneMutex);
+	framesArmed = armed;
+	framesDone = false;
+	framesSavedCount = 0;
+	framesExpectedCount = armed ? runSettings.totalPicsInExperiment() : 0;
+}
+
+void HamamatsuCameraCore::markFramesDone(unsigned long long framesSaved)
+{
+	{
+		std::lock_guard<std::mutex> lock(framesDoneMutex);
+		framesSavedCount = framesSaved;
+		framesDone = true;
+	}
+	framesDoneCv.notify_all();
+}
+
+bool HamamatsuCameraCore::waitForAllFrames(unsigned timeoutMs, unsigned long long& framesSaved,
+	unsigned long long& framesExpected)
+{
+	std::unique_lock<std::mutex> lock(framesDoneMutex);
+	framesExpected = framesExpectedCount;
+	framesSaved = framesSavedCount;
+	if (!framesArmed)
+	{
+		return true; // camera wasn't armed this run; nothing to wait for
+	}
+	framesDoneCv.wait_for(lock, std::chrono::milliseconds(timeoutMs), [this]() { return framesDone; });
+	framesSaved = framesSavedCount;
+	const bool ok = framesDone && framesSavedCount >= framesExpectedCount;
+	framesArmed = false; // only wait once per run
+	return ok;
+}
+
 void HamamatsuCameraCore::armCamera(QtHamamatsuWindow* camWin, double& minKineticCycleTime)
 {
 	/// Set a bunch of parameters.
@@ -281,8 +317,6 @@ void HamamatsuCameraCore::armCamera(QtHamamatsuWindow* camWin, double& minKineti
 	// Push all the user settings to the camera (ROI, exposure, temperature, trigger, readout).
 	programSettings();
 
-	cameraIsRunning = true;
-
 	// Allocate a recycling frame buffer. Rather than reserving one slot per picture for the whole run
 	// (which scales unbounded with run length and is enormous over a frame grabber), size a ring just
 	// big enough to absorb a brief reader stall; acquireImageData() copies each frame out promptly and
@@ -300,7 +334,21 @@ void HamamatsuCameraCore::armCamera(QtHamamatsuWindow* camWin, double& minKineti
 	// The image-grabber thread (started by the window right after arming) is now the sole acquisition
 	// loop, so the legacy internal cameraThread is intentionally left idle (not woken here).
 	currentFrameIndex = 0;
-	flume.startAcquisition();
+	try {
+		flume.startAcquisition();
+	}
+	catch (ChimeraError&) {
+		// Capture didn't start: free the buffer so the camera is left idle, not half-armed.
+		if (!HAM_SAFEMODE) {
+			dcambuf_release(flume.hdcam);
+		}
+		throw;
+	}
+
+	// Only now is the camera really armed. Expect totalPicsInExperiment frames from the grabber (started
+	// right after this returns). Safe mode produces no frames, so nothing to wait for.
+	cameraIsRunning = true;
+	resetFramesDone(!HAM_SAFEMODE);
 }
 
 int32 HamamatsuCameraCore::computeCaptureBufferSize()
@@ -353,9 +401,9 @@ void HamamatsuCameraCore::acquireImageData(uint16_t* dest, size_t destPixels)
 		DCAMBUF_FRAME bufframe;
 		memset(&bufframe, 0, sizeof(bufframe));
 		bufframe.size = sizeof(bufframe);
-		// Absolute frame index (DCAM maps it into the ring). If this SDK build requires a ring-relative
-		// index instead, change to (currentFrameIndex % bufferFrameCount).
-		bufframe.iFrame = currentFrameIndex;
+		// dcambuf_lockframe takes the slot inside the ring (0 .. bufferFrameCount-1), not the absolute
+		// frame count: frame N lives in slot N % bufferFrameCount. (The lap check above uses the absolute count.)
+		bufframe.iFrame = static_cast<int32>(currentFrameIndex % bufferFrameCount);
 		currentFrameIndex += 1;
 
 		DCAMERR err = dcambuf_lockframe(flume.hdcam, &bufframe);
@@ -430,6 +478,8 @@ void HamamatsuCameraCore::setCameraTriggerMode()
 		setProp(DCAM_IDPROP_TRIGGERPOLARITY, DCAMPROP_TRIGGERPOLARITY__POSITIVE, "polarity=positive");
 		setProp(DCAM_IDPROP_TRIGGER_MODE, DCAMPROP_TRIGGER_MODE__NORMAL, "trigger_mode=normal");
 		setProp(DCAM_IDPROP_TRIGGERACTIVE, DCAMPROP_TRIGGERACTIVE__LEVEL, "active=level");
+		// True global exposure: exposure starts after all rows are reset, so every row exposes in the same window.
+		setProp(DCAM_IDPROP_TRIGGER_GLOBALEXPOSURE, DCAMPROP_TRIGGER_GLOBALEXPOSURE__DELAYED, "globalexposure=delayed");
 		// In Level mode the exposure is the TTL high-time, so hand exposure control to the trigger rather
 		// than a fixed exposure-time value. Best-effort: not verified on this model and not essential, so
 		// ignore any failure instead of throwing (it must not break Level arming).
@@ -443,6 +493,8 @@ void HamamatsuCameraCore::setCameraTriggerMode()
 		setProp(DCAM_IDPROP_TRIGGERPOLARITY, DCAMPROP_TRIGGERPOLARITY__POSITIVE, "polarity=positive");
 		setProp(DCAM_IDPROP_TRIGGER_MODE, DCAMPROP_TRIGGER_MODE__NORMAL, "trigger_mode=normal");
 		setProp(DCAM_IDPROP_TRIGGERACTIVE, DCAMPROP_TRIGGERACTIVE__EDGE, "active=edge");
+		// True global exposure: exposure starts after all rows are reset, so every row exposes in the same window.
+		setProp(DCAM_IDPROP_TRIGGER_GLOBALEXPOSURE, DCAMPROP_TRIGGER_GLOBALEXPOSURE__DELAYED, "globalexposure=delayed");
 	}
 }
 

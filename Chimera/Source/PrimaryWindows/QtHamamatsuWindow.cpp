@@ -122,21 +122,25 @@ void QtHamamatsuWindow::manualArmCamera () {
 	}
 }
 
-void QtHamamatsuWindow::startImageGrabberThread () {
+void QtHamamatsuWindow::startImageGrabberThread (bool saveFrames) {
 	// Fresh image queue for this run so a previous run's leftovers don't linger.
 	hamamatsu.getGrabberQueue ()->clear ();
+	// Frames from this run are displayed (until an abort calls clearRunProgress).
+	displayingRun = true;
 
 	auto* grabberInput = new cameraThreadImageGrabberInput;
 	grabberInput->Hamamatsu = &hamamatsu;
 	grabberInput->cruncherThreadActive = &atomCrunchThreadActive;
 	grabberInput->imageTimes = &imageGrabTimes;
 	grabberInput->picBufferQueue = nullptr; // single-thread grabber; no separate worker queue
+	// The grabber saves frames itself when there's an experiment data file; otherwise display only.
+	grabberInput->logger = saveFrames ? &mainWin->getLogger () : nullptr;
 
 	imageGrabberWorker = new HamamatsuCameraThreadImageGrabber (grabberInput);
 	QThread* thread = new QThread;
 	imageGrabberWorker->moveToThread (thread);
 	connect (thread, &QThread::started, imageGrabberWorker, &HamamatsuCameraThreadImageGrabber::process);
-	// Each grabbed frame is delivered to the GUI thread for display + file save.
+	// Each grabbed frame is delivered to the GUI thread for display (saving is done by the grabber).
 	connect (imageGrabberWorker, &HamamatsuCameraThreadImageGrabber::pictureGrabbed,
 			 this, &QtHamamatsuWindow::onCameraProgress);
 	connect (imageGrabberWorker, &HamamatsuCameraThreadImageGrabber::error, this,
@@ -153,19 +157,15 @@ void QtHamamatsuWindow::startImageGrabberThread () {
 }
 
 void QtHamamatsuWindow::handlePrepareForAcq (HamamatsuRunSettings* lparam, analysisSettings aSettings){
-	try {
-		reportStatus ("Preparing Hamamatsu Window for Acquisition...\n");
-		currentPictureNum = 0;
-		currentRawPictures.clear();
-		HamamatsuRunSettings* settings = (HamamatsuRunSettings*)lparam;
-		analysisHandler.setRunningSettings (aSettings);
-		armCameraWindow (settings);
-		completeCruncherStart ();
-		completePlotterStart ();
-	}
-	catch (ChimeraError & err) {
-		reportErr (qstr (err.trace ()));
-	}
+	// Errors propagate to prepareForExperiment, which stops the run (no local catch here).
+	reportStatus ("Preparing Hamamatsu Window for Acquisition...\n");
+	currentPictureNum = 0;
+	currentRawPictures.clear();
+	HamamatsuRunSettings* settings = (HamamatsuRunSettings*)lparam;
+	analysisHandler.setRunningSettings (aSettings);
+	armCameraWindow (settings);
+	completeCruncherStart ();
+	completePlotterStart ();
 }
 
 void QtHamamatsuWindow::handlePlotPop (unsigned id){
@@ -381,7 +381,7 @@ void QtHamamatsuWindow::abortCameraRun (bool askDelete){
 		//Sleep(600); // just for  4fps during test, when run exp, probably not need this long
 		hamamatsu.onFinish();
 		qDebug() << "QtHamamatsuWindow::abortCameraRun: Hamamatsu camera acquisition aborted, does WaitForAcquisition automatically release the hold? Tested and the answer is NO!";
-		timer.setTimerDisplay ("Aborted");
+		clearRunProgress ("Aborted");
 		hamamatsu.setIsRunningState (false);
 		// double set the cruncher thread flag just to be sure, this should be set in grabber already
 		atomCrunchThreadActive = false;
@@ -411,11 +411,23 @@ void QtHamamatsuWindow::abortCameraRun (bool askDelete){
 	}
 }
 
+void QtHamamatsuWindow::clearRunProgress (std::string timerText){
+	// Stop displaying this run's frames and empty the rep counter + progress bars.
+	displayingRun = false;
+	timer.reset (timerText);
+	stats.reset ();
+}
+
 bool QtHamamatsuWindow::cameraIsRunning (){
 	return hamamatsu.isRunning ();
 }
 
 void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
+	// After an abort, frames already queued for display are dropped so the cleared counter/bars stay cleared.
+	// (They were already saved by the grabber thread.)
+	if (!displayingRun) {
+		return;
+	}
 	auto timerE = QElapsedTimer();
 	timerE.start();
 	unsigned long long picNumReported = picGrabbed.picStat.picNum;
@@ -455,10 +467,17 @@ void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
 	try
 	{
 		std::pair<int, int> minMax;
+		// Which repetition (within its variation) and which variation this picture belongs to, 1-based,
+		// in run order. Same rep-first / variation-first logic as the progress bars (timer.update).
+		const unsigned long long expNum = picNum / curSettings.picsPerRepetition;
+		const unsigned long long reps = std::max<unsigned long long> (curSettings.repetitionsPerVariation, 1);
+		const unsigned long long vars = std::max<unsigned long long> (curSettings.totalVariations, 1);
+		const unsigned long long repIdx = curSettings.repFirst ? expNum % reps : expNum / vars;
+		const unsigned long long varIdx = curSettings.repFirst ? expNum / reps : expNum % vars;
+		const std::string repText = "Rep " + str (repIdx + 1) + "/" + str (reps)
+			+ " | Var " + str (varIdx + 1) + "/" + str (vars);
 		// draw the most recent pic.
-		minMax = stats.update (picToDraw, currentDisplayPicNum, selectedPixel,
-			picNum / curSettings.picsPerRepetition,
-			curSettings.totalPicsInExperiment () / curSettings.picsPerRepetition);
+		minMax = stats.update (picToDraw, currentDisplayPicNum, selectedPixel, repText);
 		QPainter painter (this);
 		pics.drawBitmap (picToDraw, minMax, currentDisplayPicNum,
 			analysisHandler.getRunningSettings ().grids, picNum, 
@@ -476,30 +495,9 @@ void QtHamamatsuWindow::onCameraProgress(NormalImage picGrabbed){
 			reportErr (qstr (err.trace ()));
 		}
 	}
-	/// write the data to the file — only during an actual experiment. A manual "Program Now" arm has no
-	/// data file open, so writing would throw; skip it and just display the (e.g. safe-mode) images.
-	qDebug() << "write image to file for image " << picNum << " at time " << timerE.elapsed() << " ms";
-	if (mainWin->masterIsRunning () && mainWin->getLogger ().isFileOpen ()){
-		try	{
-			// Write the original 16-bit raw data (not the widened display copy). Save into the experiment's own
-			// data file (mainWin's logger, opened for this run) under a /Hamamatsu group, not a separate file.
-			mainWin->getLogger ().writeHamamatsuPic ( newestRaw,
-									    curSettings.imageSettings );
-		}
-		catch (ChimeraError& err){
-			reportErr (err.qtrace ());
-			try {
-				if (!mainWin->experimentIsPaused()) {
-					mainWin->pauseExperiment();
-				}
-			}
-			catch (ChimeraError & err2) {
-				reportErr (err2.qtrace ());
-			}
-		}
-	}
+	// Saving to the HDF5 file is done by the grabber thread (HamamatsuCameraThreadImageGrabber), not here,
+	// so the save never waits behind drawing and the end-of-run file close can't overtake the last frame.
 	mostRecentPicNum = picNum;
-	qDebug() << "finish write image to file for image " << picNum << " at time " << timerE.elapsed() << " ms";
 	if (picNum == curSettings.totalPicsInExperiment() - 1) {
 		hamamatsu.onFinish();
 	}
@@ -589,12 +587,8 @@ void QtHamamatsuWindow::armCameraWindow (HamamatsuRunSettings* settings){
 	hamamatsuSettingsCtrl.setRepsPerVariation (settings->repetitionsPerVariation);
 	hamamatsuSettingsCtrl.setVariationNumber (settings->totalVariations);
 	pics.setSoftwareAccumulationOptions (hamamatsuSettingsCtrl.getSoftwareAccumulationOptions ());
-	try {
-		hamamatsu.preparationChecks ();
-	}
-	catch (ChimeraError & err) {
-		reportErr (err.qtrace ());
-	}
+	// A failed check stops the run (propagates to prepareForExperiment).
+	hamamatsu.preparationChecks ();
 	// turn some buttons off.
 	hamamatsuSettingsCtrl.cameraIsOn (true);
 	stats.reset ();
@@ -1018,6 +1012,10 @@ void QtHamamatsuWindow::prepareForExperiment(unsigned repetitions, unsigned vari
 	// Runs on the GUI thread via a BlockingQueuedConnection from the experiment thread, so it MUST NOT
 	// throw or hang — otherwise it stalls/aborts the whole experiment. Arms the camera and starts the
 	// grabber so the camera is ready before the sequence begins triggering.
+	// New experiment: clear last run's end-of-run handshake, so a run without the camera doesn't wait for frames.
+	hamamatsu.resetFramesDone (false);
+	// Any error below is stored here; the experiment thread checks it after this returns and aborts the run.
+	hamamatsu.prepareError.clear ();
 	try {
 		auto settings = hamamatsuSettingsCtrl.getConfigSettings().hamamatsu;
 		if (!settings.controlCamera) {
@@ -1037,10 +1035,11 @@ void QtHamamatsuWindow::prepareForExperiment(unsigned repetitions, unsigned vari
 		// here and the "armed" message only prints on real success.
 		double armTime = 0.0;
 		hamamatsu.armCamera(this, armTime);
-		startImageGrabberThread();
-		// Frames captured this run are saved into the experiment's data file (opened by the exp thread),
-		// under a /Hamamatsu group. Reset the counter so this run's pictures start at Picture_0.
-		if (mainWin->getLogger().isFileOpen()) {
+		// Frames captured this run are saved (by the grabber thread) into the experiment's data file, opened
+		// by the exp thread, under a /Hamamatsu group. Reset the counter before the grabber starts so this
+		// run's pictures start at Picture_0.
+		const bool saveFrames = mainWin->getLogger().isFileOpen();
+		if (saveFrames) {
 			mainWin->getLogger().currentHamamatsuPicNumber = 0;
 			reportStatus("Hamamatsu: saving frames to data_" + qstr(mainWin->getLogger().getDataFileNumber())
 				+ ".h5 (/Hamamatsu group).\n");
@@ -1048,13 +1047,15 @@ void QtHamamatsuWindow::prepareForExperiment(unsigned repetitions, unsigned vari
 		else {
 			reportStatus("Hamamatsu: no data file open for this run — display only (not saving).\n");
 		}
+		startImageGrabberThread(saveFrames);
 		reportStatus("Hamamatsu camera armed for experiment (waiting for triggers).\n");
 	}
 	catch (ChimeraError& err) {
-		reportErr("Failed to prepare Hamamatsu camera for experiment: " + err.qtrace());
+		// Not thrown across threads: stored, and the experiment thread aborts the run with it.
+		hamamatsu.prepareError = "Failed to prepare Hamamatsu camera for experiment: " + err.trace();
 	}
 	catch (...) {
-		reportErr("Failed to prepare Hamamatsu camera for experiment (unknown error).");
+		hamamatsu.prepareError = "Failed to prepare Hamamatsu camera for experiment (unknown error).";
 	}
 }
 

@@ -34,6 +34,7 @@ class MainWindow;
 class DataLogger;
 class IChimeraQtWindow;
 class ExpThreadWorker;
+class HamamatsuCameraCore;
 
 struct ExperimentThreadInput{
 	ExperimentThreadInput ( IChimeraQtWindow* win );
@@ -66,6 +67,8 @@ struct ExperimentThreadInput{
 	chronoTimes* andorsImageTimes;
 	chronoTimes* grabTimes;
 	std::condition_variable* conditionVariableForRerng;
+	// Hamamatsu camera core: normalFinish waits on it for the last frame to be saved. nullptr = no wait.
+	HamamatsuCameraCore* hamamatsu = nullptr;
 };
 
 

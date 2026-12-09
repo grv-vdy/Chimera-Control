@@ -16,10 +16,11 @@ dac: greenmot greenmotpower
 dac: pushbeam bluepushpower
 dac: blueimg blueimgpower
 on: blueimg
+on: blueswitch
 dac: rsb1 0
-
-
-
+dac: galvo1 0
+dac: galvo2 0
+dac: aod517 0
 dac: blueswitchpower 1.0
 dac: nrlattice 0
 off: nrlattice
@@ -81,13 +82,19 @@ t += (44-blueshellback)
 t += 1
 
 
-t += cell_lat_time
 
+
+t += cell_lat_time
 off: latmove1
 off: latmove2
-on: mako2
+
+
+
 on: pixis_trg
+on: mako2
+
 off: blueimg
+off: blueswitch
 on: blueimgshutter
 t += 4
 off: nrlattice
@@ -96,6 +103,8 @@ on: blueswitch
 on: imagepulse
 t += blueimgtime
 off: blueimg
+off: scopetrigger
+
 off: blueswitch
 off: imagepulse
 off: mako2
@@ -110,11 +119,11 @@ off: lattice
 t += 100
 on: lattice
 
-off: scopetrigger
 
-on: mako2
+%on: mako2
 on: pixis_trg
 off: blueimg
+off: blueswitch
 on: blueimgshutter
 t += 4
 on: blueimg
@@ -129,6 +138,7 @@ off: pixis_trg
 off: blueimgshutter
 t += 4
 on: blueimg
+on: blueswitch
 
 t += 33
 

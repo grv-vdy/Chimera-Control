@@ -8,6 +8,13 @@
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
+#include <Hamamatsu/HamamatsuCameraCore.h>
+
+namespace {
+	// How long normalFinish waits for the Hamamatsu grabber to save its last frame. Must cover exposure +
+	// readout + the HDF5 write of the final frame(s).
+	constexpr unsigned HAMAMATSU_FINISH_TIMEOUT_MS = 5000;
+}
 
 
 ExpThreadWorker::ExpThreadWorker (ExperimentThreadInput* input_, std::atomic<bool>& expRunning) 
@@ -74,6 +81,10 @@ void ExpThreadWorker::experimentThreadProcedure () {
 		// camera isn't being controlled). Blocking so the sequence doesn't start triggering until it's armed.
 		emit prepareHamamatsuCamera(expRuntime.repetitions, input->numVariations,
 									expRuntime.mainOpts.repetitionFirst, expRuntime.expParams);
+		// The slot can't throw across threads, so it leaves its error here. Stop before anything is triggered.
+		if (input->hamamatsu != nullptr && !input->hamamatsu->prepareError.empty ()) {
+			thrower (input->hamamatsu->prepareError + "\r\nExperiment stopped: the Hamamatsu camera is not armed.");
+		}
 		emit notification("Enabling real time analysis \r\n", 1);
 
 		runConsistencyChecks (expRuntime.expParams, input->calibrations);
@@ -1148,6 +1159,16 @@ void ExpThreadWorker::normalFinish (ExperimentType& expType, bool runMaster,
 	}
 	catch (ChimeraError& e) {
 		emit warn("Failed to set default output for ZYNQ and/or Offsetlock after experiment NORMAL-FINISH.\r\nTHIS SHOULDN\'T HAPPEN\r\n" + e.qtrace(), 0);
+	}
+	// Don't report "finished" (which stops the camera and closes the data file) until the Hamamatsu grabber
+	// has saved its last frame. Returns at once if the camera wasn't armed this run.
+	if (input->hamamatsu != nullptr) {
+		unsigned long long framesSaved = 0, framesExpected = 0;
+		if (!input->hamamatsu->waitForAllFrames (HAMAMATSU_FINISH_TIMEOUT_MS, framesSaved, framesExpected)) {
+			emit warn (qstr ("WARNING: Hamamatsu saved " + str (framesSaved) + " of " + str (framesExpected)
+				+ " frames before the end-of-run timeout (" + str (HAMAMATSU_FINISH_TIMEOUT_MS) + " ms). Missed "
+				"trigger, or frames arriving too slowly?\r\n"), 0);
+		}
 	}
 	switch (expType) {
 	case ExperimentType::AutoCal:

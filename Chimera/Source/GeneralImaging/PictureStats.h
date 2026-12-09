@@ -63,7 +63,7 @@ class PictureStats : public QWidget
 		}
 		void initialize( IChimeraQtWindow* parent );
 		std::pair<int, int> update ( const Matrix<long>& image, unsigned imageNumber, coordinate selectedPixel,
-									 int currentRepetitionNumber, int totalRepetitionCount );
+									 const std::string& repetitionText );
 		void reset();
 		void updateType( std::string typeText );
 		statPoint getMostRecentStats ( );

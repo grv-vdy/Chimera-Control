@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Hamamatsu/HamamatsuCameraThreadImageGrabber.h"
 #include "HamamatsuCameraCore.h"
+#include "DataLogging/DataLogger.h"
 #include <QThread>
 #include <chrono>
 
@@ -107,12 +108,22 @@ void HamamatsuCameraThreadImageGrabber::process()
 			grabbed.image = Matrix<uint16_t>(rows, cols);
 			cam->acquireImageData(grabbed.image.data.data(), grabbed.image.size());
 
-			// Feed the atom-cruncher consumer and (via queued signal) the window display + file-save slot.
+			// Hand off first so neither the atom-cruncher nor the display waits on the disk.
 			cam->getGrabberQueue()->push(grabbed);
 			emit pictureGrabbed(grabbed);
 
 			if (input->imageTimes != nullptr) {
 				input->imageTimes->push_back(std::chrono::high_resolution_clock::now());
+			}
+
+			// Then save the frame here, on this thread (not on the GUI thread after drawing, which let the
+			// end-of-run file close overtake the last frame).
+			if (input->logger != nullptr) {
+				if (!input->logger->isFileOpen()) {
+					thrower("ERROR: Hamamatsu frame " + str(pictureNumber) + " arrived after the data file was "
+						"closed; it was not saved.");
+				}
+				input->logger->writeHamamatsuPic(grabbed.image, runSettings.imageSettings);
 			}
 		}
 		catch (ChimeraError& err)
@@ -124,6 +135,9 @@ void HamamatsuCameraThreadImageGrabber::process()
 		pictureNumber++;
 	}
 
+	// Tell the experiment thread how many frames were handled (saved, if a data file was attached) so it can
+	// report "finished" — and the file can be closed — only after the last one. Covers every exit path.
+	cam->markFramesDone(pictureNumber);
 	prepareCruncherExit();
 	QThread::currentThread()->quit();
 }

@@ -9,6 +9,7 @@
 #include <QObject>
 #include <process.h>
 #include <mutex>
+#include <condition_variable>
 #include "dcamapi4.h"
 #include "dcamprop.h"
 #include "GeneralObjects/ThreadsafeQueue.h"
@@ -122,6 +123,20 @@ public:
 	ThreadsafeQueue<NormalImage>* getGrabberQueue();
 	std::pair<int, int> getCurrentRepVarNumber(ULONGLONG pictureNumber) const;
 
+	// End-of-run handshake so the data file isn't closed before the last frame is saved.
+	// resetFramesDone(true) when arming (expects totalPicsInExperiment frames); resetFramesDone(false) at the
+	// start of every experiment so a run without the camera doesn't wait. The grabber calls markFramesDone()
+	// when it exits (any reason). The experiment thread calls waitForAllFrames() before reporting "finished".
+	void resetFramesDone(bool armed);
+	void markFramesDone(unsigned long long framesSaved);
+	// Returns true if not armed this run, or all expected frames were saved within timeoutMs.
+	bool waitForAllFrames(unsigned timeoutMs, unsigned long long& framesSaved, unsigned long long& framesExpected);
+
+	// Error from the window's prepareForExperiment (empty = camera prepared fine or not used this run).
+	// Written on the GUI thread inside the blocking prepareHamamatsuCamera call and read by the experiment
+	// thread only after that call returns, so no extra lock is needed.
+	std::string prepareError;
+
 signals:
 	void cameraProgressUpdated(int count);
 	void cameraErrorOccurred(QString errorMsg);
@@ -160,6 +175,14 @@ private:
 	UINT cameraThreadID = 0;
 
 	cameraThreadInput threadInput;
+
+	// End-of-run handshake state (see waitForAllFrames).
+	std::mutex framesDoneMutex;
+	std::condition_variable framesDoneCv;
+	bool framesArmed = false;
+	bool framesDone = false;
+	unsigned long long framesSavedCount = 0;
+	unsigned long long framesExpectedCount = 0;
 
 	// The low-level SDK wrapper
 	HamamatsuFlume flume;

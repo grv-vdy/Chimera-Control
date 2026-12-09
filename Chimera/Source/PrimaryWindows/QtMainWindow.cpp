@@ -425,6 +425,8 @@ DataLogger& QtMainWindow::getLogger () { return logger; }
 void QtMainWindow::fillMasterThreadInput (ExperimentThreadInput* input){
 	input->sleepTime = debugger.getOptions ().sleepTime;
 	input->profile = profile.getProfileSettings ();
+	// so the exp thread can wait for the last Hamamatsu frame to be saved before reporting "finished"
+	input->hamamatsu = (hamamatsuWin != nullptr) ? &hamamatsuWin->getCamera () : nullptr;
 }
 
 void QtMainWindow::logParams (DataLogger* logger, ExperimentThreadInput* input){
@@ -485,10 +487,12 @@ void QtMainWindow::onFatalError (QString finMsg){
 	// running. A user abort (message carries ExpThreadWorker's "ABORTED!" text) asks whether to delete
 	// the data file; a genuine error exit keeps the file without prompting.
 	try {
+		const bool userAborted = finMsg.contains ("ABORTED!");
 		if (hamamatsuWin->cameraIsRunning ()) {
-			const bool userAborted = finMsg.contains ("ABORTED!");
 			hamamatsuWin->abortCameraRun (userAborted);
 		}
+		// Always clear the rep counter and progress bars, even if the camera had already stopped.
+		hamamatsuWin->clearRunProgress (userAborted ? "Aborted" : "Error");
 	}
 	catch (ChimeraError& err) {
 		reportErr (err.qtrace ());

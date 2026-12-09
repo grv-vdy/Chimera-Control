@@ -15,6 +15,8 @@ class ExperimentTimer : public QWidget
 		void update( unsigned __int64 currentExpNumber, unsigned __int64 repsPerVariation, unsigned __int64 numberOfVariations, 
 					 unsigned picsPerRep, bool repFirst );
 		void setTimerDisplay( std::string newText );
+		// Empty both progress bars and show newText (e.g. "Aborted").
+		void reset( std::string newText );
 	private:
 		QLabel* timeDisplay;
 		QProgressBar* repetitionProgress;

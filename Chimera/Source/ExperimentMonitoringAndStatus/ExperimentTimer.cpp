@@ -24,6 +24,14 @@ void ExperimentTimer::initialize( IChimeraQtWindow* parent ){
 	layout->addLayout(layout1);
 }
 
+void ExperimentTimer::reset(std::string newText)
+{
+	repetitionProgress->setValue(0);
+	variationProgress->setValue(0);
+	recentDataPoints.clear();
+	setTimerDisplay(newText);
+}
+
 void ExperimentTimer::update(unsigned __int64 currentExpNumber, unsigned __int64 repsPerVariation, unsigned __int64 numberOfVariations, unsigned picsPerRep, bool repFirst)
 {
 	int totalExperiments = repsPerVariation * numberOfVariations;

@@ -66,6 +66,8 @@ class QtHamamatsuWindow : public IChimeraQtWindow{
         void handlePictureSettings ();
         bool cameraIsRunning ();
         void abortCameraRun (bool askDelete = true);
+        // Empties the rep counter and progress bars (shows timerText) and ignores this run's remaining frames.
+        void clearRunProgress (std::string timerText);
         void assertOff ();
         void assertDataFileClosed ();
         void prepareAtomCruncher (AllExperimentInput& input);
@@ -97,9 +99,10 @@ class QtHamamatsuWindow : public IChimeraQtWindow{
         AnalysisThreadWorker* analysisThreadWorker = nullptr;
         HamamatsuCameraThreadImageGrabber* imageGrabberWorker = nullptr;
         void manualArmCamera ();
-        // Starts the per-run image-grabber thread that pulls frames out of the camera and drives
-        // onCameraProgress (display + save). Call right after the camera is armed.
-        void startImageGrabberThread ();
+        // Starts the per-run image-grabber thread that pulls frames out of the camera, hands each to the
+        // cruncher and onCameraProgress (display), and, if saveFrames, saves it to the experiment data file.
+        // Call right after the camera is armed.
+        void startImageGrabberThread (bool saveFrames = false);
         NewPythonHandler* getPython ();
  
         // for programming the camera setting before the experiment run so that the settings are the settings that read back from andor
@@ -138,6 +141,8 @@ class QtHamamatsuWindow : public IChimeraQtWindow{
         chronoTimes imageTimes, imageGrabTimes, mainThreadStartTimes, crunchSeesTimes, crunchFinTimes;
         unsigned mostRecentPicNum = 0;
         unsigned currentPictureNum = 0;
+        // true while this run's frames should be drawn; false after an abort (GUI thread only).
+        bool displayingRun = false;
         std::vector<Matrix<uint16_t>> currentRawPictures; // raw 16-bit pictures within one experiment cycle
         Matrix<long> avgBackground;
     Q_SIGNALS:

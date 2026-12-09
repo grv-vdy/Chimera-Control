@@ -25,6 +25,7 @@ DataLogger::~DataLogger( ){
 
 // this file assumes that h5 is the data_#.h5 file. User should check if incDataSet is on before calling. ???
 void DataLogger::deleteFile(std::string fileName){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	if (fileIsOpen){
 		// I'm not actually sure if this should be a prob with h5.
 		thrower ("ERROR: Can't delete current h5 file, the h5 file is open!");
@@ -142,6 +143,7 @@ specialName: optional, the name of the data file. This is a unique name, it will
 	data_ as the name and add an incrementing number at the end of it.
 */
 void DataLogger::initializeDataFiles( std::string specialName, bool checkForCalibrationFiles ){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	// if the function fails, the h5 file will not be open. If it succeeds, this will get set to true.
 	fileIsOpen = false;
 	/// First, create the folder for today's h5 data.
@@ -203,6 +205,7 @@ void DataLogger::logPlotData ( std::string name ){
 }
 
 void DataLogger::logAoSystemSettings ( AoSystem& aoSys ){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	auto info = aoSys.getDacInfo ( );
 	H5::Group AoSystemGroup ( file.createGroup ( "/Ao_System" ) );
 	unsigned count = 0;
@@ -218,6 +221,7 @@ void DataLogger::logAoSystemSettings ( AoSystem& aoSys ){
 }
 
 void DataLogger::logDoSystemSettings ( DoCore& doSys ){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	auto names = doSys.getAllNames ( );
 	H5::Group DoSystemGroup ( file.createGroup ( "/Do_System" ) );
 	H5::Group namesG (DoSystemGroup.createGroup ("Names"));
@@ -317,6 +321,7 @@ This function is for logging things that are readbtn from the configuration file
 main experiment thread, but not associated with a particular device. Not much should be logged here. 
 */
 void DataLogger::logMasterRuntime (const ExpRuntimeData& expRuntime){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	try{
 		H5::Group runtimeGroup ( file.createGroup ( "/Master-Runtime" ) );
 		writeDataSet (expRuntime.repetitions, "Repetitions", runtimeGroup );
@@ -331,6 +336,7 @@ void DataLogger::logMasterRuntime (const ExpRuntimeData& expRuntime){
 
 
 void DataLogger::logMasterInput( ExperimentThreadInput* input ){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	try{
 		if ( input == nullptr){
 			H5::Group runParametersGroup( file.createGroup( "/Master-Input:NA" ) );
@@ -414,6 +420,7 @@ void DataLogger::logParameters( const std::vector<parameterType>& parameters, H5
 
 void DataLogger::writeMakoPic(std::vector<double> image, int width, int height, CameraInfo::name name)
 {
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	if (fileIsOpen == false) {
 		thrower("Tried to write to h5 file (for Mako pic), but the file is closed!\r\n");
 	}
@@ -434,6 +441,7 @@ void DataLogger::writeMakoPic(std::vector<double> image, int width, int height, 
 
 void DataLogger::writeHamamatsuPic(const Matrix<uint16_t>& image, const imageParameters& dims)
 {
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	UNREFERENCED_PARAMETER(dims);
 	if (fileIsOpen == false) {
 		thrower("Tried to write to h5 file (for Hamamatsu pic), but the file is closed!\r\n");
@@ -462,6 +470,7 @@ void DataLogger::writeHamamatsuPic(const Matrix<uint16_t>& image, const imagePar
 
 void DataLogger::writeTemperature(std::pair<std::vector<long long>, std::vector<double>> timedata, std::string identifier)
 {
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	if (fileIsOpen == false) {
 		// File already closed - this can happen if temperature data arrives after experiment finishes
 		return;
@@ -495,6 +504,7 @@ void DataLogger::writeTemperature(std::pair<std::vector<long long>, std::vector<
 
 void DataLogger::writePressure(std::pair<std::vector<long long>, std::vector<double>> timedata, std::string identifier, InfluxDataUnitType::mode unit)
 {
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	if (fileIsOpen == false) {
 		// File already closed - this can happen if pressure data arrives after experiment finishes
 		return;
@@ -538,6 +548,7 @@ void DataLogger::writePressure(std::pair<std::vector<long long>, std::vector<dou
 }
  
 void DataLogger::writeVolts( unsigned currentVoltNumber, std::vector<float64> data ){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	if ( fileIsOpen == false ){
 		thrower ( "Tried to write to h5 file, but the file is closed!\r\n" );
 	}
@@ -560,6 +571,7 @@ std::string DataLogger::getMostRecentDateString ( ){
 }
 
 void DataLogger::logMiscellaneousStart(){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	try	{
 		H5::Group miscellaneousGroup ( file.createGroup ( "/Miscellaneous" ) );
 		time_t t = time ( 0 );   // get time now
@@ -595,6 +607,7 @@ void DataLogger::logMiscellaneousStart(){
 
 
 void DataLogger::assertClosed () {
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	for (auto nn : CameraInfo::allCams) {
 		MakoPictureDataset[nn].close();
 		MakoPicureSetDataSpace[nn].close();
@@ -607,6 +620,7 @@ void DataLogger::assertClosed () {
 }
 
 void DataLogger::normalCloseFile(){
+	std::lock_guard<std::recursive_mutex> fileLock (fileMutex);
 	if (!fileIsOpen){
 		return;
 	}

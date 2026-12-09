@@ -75,7 +75,7 @@ void PictureStats::reset(){
 	for (auto& control : selCounts){
 		control->setText ("-");
 	}
-	repetitionIndicator->setText ( "Repetition ---/---" );
+	repetitionIndicator->setText ( "Rep ---/--- | Var ---/---" );
 }
 
 
@@ -114,9 +114,8 @@ void PictureStats::setVisiblePictureCount(unsigned count)
 
 
 std::pair<int, int> PictureStats::update ( const Matrix<long>& image, unsigned imageNumber, coordinate selectedPixel, 
-										   int currentRepetitionNumber, int totalRepetitionCount ){
-	repetitionIndicator->setText ( cstr ( "Repetition " + str ( currentRepetitionNumber ) + "/"
-												+ str ( totalRepetitionCount ) ) );
+										   const std::string& repetitionText ){
+	repetitionIndicator->setText ( cstr ( repetitionText ) );
 	if ( image.size ( ) == 0 ){
 		// hopefully this helps with stupid imaging bug...
 		return { 0,0 };
