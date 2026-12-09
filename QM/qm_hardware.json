@@ -1,0 +1,189 @@
+{
+  "_comment": "QM master hardware file (counterpart of Master-Configuration.txt). RF center frequencies for blue2dmot, pushbeam, blue3dmot, greencool, blueimg, greenmot come from the Valon STATIC_DDS_SYSTEM in Configurations/YbTests/tweezerloading.Config; lattice arms 100 MHz from the Siglent FM profile. blueswitch 200 MHz and nrlattice 110 MHz (from the user). ALL port numbers are still placeholders.",
+  "opx": {
+    "host": "128.138.141.86",
+    "cluster_name": "shuckle"
+  },
+  "controller": "con1",
+  "lf_fem_slots": [
+    1,
+    2
+  ],
+  "sync": {
+    "enabled": false,
+    "fem": 1,
+    "di_port": 1,
+    "threshold_v": 0.5,
+    "polarity": "RISING",
+    "deadtime_ns": 4
+  },
+  "channels": {
+    "blue2dmot": {
+      "type": "rf",
+      "fem": 1,
+      "port": 1,
+      "frequency_mhz": 192.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "blue3dmot": {
+      "type": "rf",
+      "fem": 1,
+      "port": 2,
+      "frequency_mhz": 217.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "greenmot": {
+      "type": "rf",
+      "fem": 1,
+      "port": 3,
+      "frequency_mhz": 83.3,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "pushbeam": {
+      "type": "rf",
+      "fem": 1,
+      "port": 4,
+      "frequency_mhz": 235.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "greencool": {
+      "type": "rf",
+      "fem": 1,
+      "port": 5,
+      "frequency_mhz": 84.17,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "nrlattice": {
+      "type": "rf_sticky",
+      "fem": 1,
+      "port": 6,
+      "frequency_mhz": 110.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "latarm_pos": {
+      "type": "rf",
+      "fem": 1,
+      "port": 7,
+      "frequency_mhz": 100.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "latarm_neg": {
+      "type": "rf",
+      "fem": 1,
+      "port": 8,
+      "frequency_mhz": 100.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "blueimg": {
+      "type": "rf",
+      "fem": 2,
+      "port": 1,
+      "frequency_mhz": 236.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "blueswitch": {
+      "type": "rf",
+      "fem": 2,
+      "port": 2,
+      "frequency_mhz": 200.0,
+      "output_mode": "direct",
+      "upsampling_mode": "mw"
+    },
+    "aod517": {
+      "type": "dc",
+      "fem": 2,
+      "port": 3,
+      "output_mode": "amplified",
+      "gain": 1.0
+    },
+    "galvo1": {
+      "type": "dc",
+      "fem": 2,
+      "port": 4,
+      "output_mode": "amplified",
+      "gain": 1.0
+    },
+    "galvo2": {
+      "type": "dc",
+      "fem": 2,
+      "port": 5,
+      "output_mode": "amplified",
+      "gain": 1.0
+    },
+    "bias1": {
+      "type": "dc",
+      "fem": 2,
+      "port": 6,
+      "output_mode": "amplified",
+      "gain": 2.0,
+      "_note": "x2 amplifier into ES150 0-5 V programming input; values are volts at the supply"
+    },
+    "bias2": {
+      "type": "dc",
+      "fem": 2,
+      "port": 7,
+      "output_mode": "amplified",
+      "gain": 2.0,
+      "_note": "x2 amplifier into ES150 0-5 V programming input; values are volts at the supply"
+    },
+    "biasz": {
+      "type": "dc",
+      "fem": 2,
+      "port": 8,
+      "output_mode": "amplified",
+      "gain": 2.0,
+      "_note": "x2 amplifier into ES150 0-5 V programming input; values are volts at the supply"
+    },
+    "nrshutter": {
+      "type": "digital",
+      "fem": 1,
+      "port": 1,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "scopetrigger": {
+      "type": "digital",
+      "fem": 1,
+      "port": 2,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "blueimgshutter": {
+      "type": "digital",
+      "fem": 2,
+      "port": 1,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "pixis_trg": {
+      "type": "digital",
+      "fem": 2,
+      "port": 2,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "mako2": {
+      "type": "digital",
+      "fem": 2,
+      "port": 3,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    },
+    "imagepulse": {
+      "type": "digital",
+      "fem": 2,
+      "port": 4,
+      "delay_ns": 0,
+      "buffer_ns": 0
+    }
+  }
+}

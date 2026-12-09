@@ -1,5 +1,8 @@
 # `02_tweezer_loading` — Tweezer Loading QuARC Guide
 
+> **Chimera note:** this project was reworked for the Chimera QM channel model (see `config/tweezer_loading.json`); the channel tables and Gantt chart below still describe Quantum Machines' original demo mapping. Day-to-day use goes through [`../chimera_qm`](../chimera_qm/PROTOCOL.md); this project is kept as the reference the bridge is tested against.
+
+
 Standalone QuARC project implementing the 8-stage tweezer loading sequence from
 [`docs/tweezerloading.mScript`](docs/tweezerloading.mScript) (explained in
 [`docs/tweezerloading_explained.md`](docs/tweezerloading_explained.md)) in a **single QUA module**
