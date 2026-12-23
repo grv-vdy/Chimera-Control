@@ -56,7 +56,16 @@ const std::vector<QmChannelInfo>& QmCore::hardware (bool refresh) {
 	if (!channels.empty () && !refresh) {
 		return channels;
 	}
-	QJsonObject reply = bridge.request ({ {"cmd", refresh ? "reload_hardware" : "hardware"} });
+	parseHardware (bridge.request ({ {"cmd", refresh ? "reload_hardware" : "hardware"} }));
+	return channels;
+}
+
+void QmCore::renameChannel (const std::string& oldName, const std::string& newName) {
+	parseHardware (bridge.request ({ {"cmd", "rename_channel"}, {"old", QString::fromStdString (oldName)},
+									 {"new", QString::fromStdString (newName)} }, 60000));
+}
+
+void QmCore::parseHardware (const QJsonObject& reply) {
 	std::vector<QmChannelInfo> out;
 	for (const auto& item : reply["channels"].toArray ()) {
 		QJsonObject c = item.toObject ();
@@ -71,7 +80,7 @@ const std::vector<QmChannelInfo>& QmCore::hardware (bool refresh) {
 		out.push_back (info);
 	}
 	channels = out;
-	return channels;
+	host = reply["host"].toString ().toStdString ();
 }
 
 const QmChannelInfo& QmCore::channel (const std::string& name) {
@@ -103,8 +112,9 @@ QJsonObject QmCore::staticToJson (const std::map<std::string, QmStaticValue>& va
 	return chans;
 }
 
-void QmCore::setStatic (const std::map<std::string, QmStaticValue>& values) {
-	bridge.request ({ {"cmd", "set_static"}, {"channels", staticToJson (values)} });
+std::string QmCore::setStatic (const std::map<std::string, QmStaticValue>& values) {
+	QJsonObject reply = bridge.request ({ {"cmd", "set_static"}, {"channels", staticToJson (values)} }, 60000);
+	return reply["applied"].toString ().toStdString ();
 }
 
 std::map<std::string, QmStaticValue> QmCore::getStatic () {
@@ -123,8 +133,9 @@ std::map<std::string, QmStaticValue> QmCore::getStatic () {
 	return out;
 }
 
-void QmCore::zero () {
-	bridge.request ({ {"cmd", "zero"} });
+std::string QmCore::zero () {
+	QJsonObject reply = bridge.request ({ {"cmd", "zero"} }, 60000);
+	return reply["applied"].toString ().toStdString ();
 }
 
 QmCompileSummary QmCore::summaryFromJson (const QJsonObject& obj) {
@@ -149,6 +160,17 @@ QmCompileSummary QmCore::check (const QJsonObject& shot) {
 
 QmCompileSummary QmCore::run (const QJsonObject& shot) {
 	return summaryFromJson (bridge.request ({ {"cmd", "run"}, {"shot", shot} }, 120000));
+}
+
+QmCompileSummary QmCore::checkScript (const std::string& script, const QJsonObject& variables, unsigned reps) {
+	return summaryFromJson (bridge.request ({ {"cmd", "check"}, {"script", QString::fromStdString (script)},
+		{"variables", variables}, {"reps", static_cast<int>(reps)} }, 120000));
+}
+
+QmCompileSummary QmCore::runScript (const std::string& script, const QJsonObject& variables, unsigned reps,
+									   bool repFirst) {
+	return summaryFromJson (bridge.request ({ {"cmd", "run"}, {"script", QString::fromStdString (script)},
+		{"variables", variables}, {"reps", static_cast<int>(reps)}, {"rep_first", repFirst} }, 120000));
 }
 
 QmStatus QmCore::status () {

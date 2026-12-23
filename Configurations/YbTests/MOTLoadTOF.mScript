@@ -10,15 +10,18 @@ off: blueswitch
 on: nrshutter
 off: nrlattice
 
-dac: bias1 (bias1+biasx+biasy)
-dac: bias2 (bias2-biasx+biasy)
-dac: biasz (biasz+biaszoff)
+%dac: bias1 (bias1+biasx+biasy)
+%dac: bias2 (bias2-biasx+biasy)
+%dac: biasz (biasz+biaszoff)
+dac: bias1 4.4
+dac: bias2 1.5
+dac: biasz 0
 dac: blue3dmot blue3dmotpower
 dac: greenmot greenmotpower
 dac: pushbeam bluepushpower
 dac: blueswitchpower 0
 dac: blueimg 0
-
+on: blueimgshutter
 
 dac: nrlattice 0
 
@@ -80,7 +83,7 @@ t += 0.1
 off: mako1
 t += 0.1
 
-t += 40
+t += 70
 
 on: mako1
 t += 0.1

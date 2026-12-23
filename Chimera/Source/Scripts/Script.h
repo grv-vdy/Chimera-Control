@@ -37,6 +37,7 @@ class Script : public IChimeraSystem
 	static constexpr auto ARBGEN_SCRIPT_EXTENSION = "aScript";
 	static constexpr auto GMOOG_SCRIPT_EXTENSION = "gScript";
 	static constexpr auto DDS_SCRIPT_EXTENSION = "ddsScript";
+	static constexpr auto QM_SCRIPT_EXTENSION = "qmScript";
 		static constexpr auto FUNCTION_EXTENSION = "func";
 
 		Script(IChimeraQtWindow* parent);

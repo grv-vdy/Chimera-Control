@@ -103,6 +103,8 @@ t += (time)
 
 off: greencool
 
+t += 10
+
 %
 
 %

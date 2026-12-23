@@ -73,6 +73,27 @@ class OpxSession:
             return str(status).lower() in {"running", "pending", "loading"}
         return bool(job.result_handles.is_processing())
 
+    def send_live(self, word: int, value: int, timeout_s: float = 1.0) -> bool:
+        """Write one live command to the hold program (IO2 = value first, then IO1 = word) and wait
+        until the program acknowledges it on the ``ack`` stream. False on timeout."""
+        import time
+
+        if self._qm is None or self.job is None:
+            return False
+        self._qm.set_io2_value(int(value))
+        self._qm.set_io1_value(int(word))
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            try:
+                h = self.job.result_handles.get("ack")
+                v = h.fetch_all() if h is not None else None
+                if v is not None and int(v) == word:
+                    return True
+            except Exception:
+                log.debug("ack fetch failed", exc_info=True)
+            time.sleep(0.005)
+        return False
+
     def shots_done(self, stream: str = "shots") -> int | None:
         job = self.job
         if job is None:

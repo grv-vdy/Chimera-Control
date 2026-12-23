@@ -47,7 +47,29 @@ bool QmBridgeClient::tryConnect (int timeoutMs) {
 
 void QmBridgeClient::start (int timeoutMs) {
 	if (tryConnect (300)) {
-		return;  // a bridge is already running (started by hand or by an earlier Chimera)
+		// A bridge is already running (started by hand or left by an earlier Chimera). Keep it only if it is in
+		// the mode QM_SAFEMODE asks for; otherwise stop it and launch the right one.
+		bool keep = true;
+		try {
+			QJsonObject ping = request ({ {"cmd", "ping"} }, 5000);
+			keep = ping["offline"].toBool () == safemode;
+		}
+		catch (ChimeraError&) {
+			keep = false;
+		}
+		if (keep) {
+			return;
+		}
+		socket.write ("{\"cmd\": \"shutdown\"}\n");
+		socket.waitForBytesWritten (500);
+		socket.abort ();
+		QElapsedTimer t;
+		t.start ();
+		while (t.elapsed () < 5000 && tryConnect (200)) {
+			socket.abort ();
+			QThread::msleep (200);
+		}
+		socket.abort ();
 	}
 	if (process && process->state () != QProcess::NotRunning) {
 		process->kill ();
@@ -60,7 +82,8 @@ void QmBridgeClient::start (int timeoutMs) {
 	process->setProcessEnvironment (env);
 	process->setProcessChannelMode (QProcess::MergedChannels);
 	process->setStandardOutputFile (QString::fromStdString (logPath ()), QIODevice::Append);
-	QStringList args{ "run", "chimera-qm-bridge", "--port", QString::number (port) };
+	QStringList args{ "run", "chimera-qm-bridge", "--port", QString::number (port),
+					  "--parent-pid", QString::number (QCoreApplication::applicationPid ()) };
 	if (safemode) {
 		args << "--offline";
 	}

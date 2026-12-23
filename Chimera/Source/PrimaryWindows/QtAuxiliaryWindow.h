@@ -78,6 +78,8 @@ class QtAuxiliaryWindow : public IChimeraQtWindow{
 		std::vector<parameterType> getAllParams ();
 		std::vector<parameterType> getConfigParams();
 		std::vector<parameterType> getGlobalParams();
+		// scan ranges of the configuration's parameter table (used by QM runs, which sweep the same table)
+		ScanRangeInfo getConfigRangeInfo ();
 
 		void clearVariables ();
 

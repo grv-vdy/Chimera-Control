@@ -7,9 +7,7 @@ off: pushbeam
 off: blue3dmot
 dac: blue2dmot blue2dmotpower
 on: nrshutter
-off: greennarrow
-off: blueimg
-
+off: blueimgshutter
 off: nrlattice 
 dac: bias1 (bias1+biasx+biasy)
 dac: bias2 (bias2-biasx+biasy)
@@ -17,7 +15,8 @@ dac: biasz (biasz+biaszoff)
 dac: blue3dmot blue3dmotpower
 dac: greenmot greenmotpower
 dac: pushbeam bluepushpower
-dac: blueimg 0
+dac: blueimg blueimgpower
+dac: blueswitchpower absimgpower
 
 
 
@@ -27,6 +26,8 @@ on: pushbeam
 on: greenmot
 on: blue3dmot
 on: nrlattice
+on: blueimg
+on: blueswitch
 
 t += coreshellloadtime
 
@@ -48,22 +49,29 @@ on: scopetrigger
 t += motreleasetime
 t += 0.001
 
-on: latmove1
-on: latmove2
-on: blueimgshutter
-dac: blueimg blueimgpower
+%on: latmove1
+%on: latmove2
 t += 43.07
 
 on: scopetrigger
 on: blueimg
+on: blueswitch
 t += 0.01
 off: blueimg
+off: blueswitch
 off: blueimgshutter
 
 t += (87-44)
 
 %dacramp: nrlattice 1.5 0 nrlatramptime
 %-----------recapture mot
+dac: nrlattice 0
+dac: greenmot greenmotpower
+dacramp: bias1 (bias1+biasx+biasy) 4.4 1.5
+dacramp: bias2 (bias2-biasx+biasy) 1.5 1.5
+dacramp: biasz (biasz+biaszoff) 0 1.5
+t += 2.5
+
 off: nrlattice
 dac: nrlattice 0
 off: lattice
@@ -75,7 +83,7 @@ off: nrshutter
 t += 5
 
 on: mako3
-t += 40
+t += 200
 off: mako3
 
 t += 30
@@ -93,9 +101,9 @@ t += 100
 
 on: greenmot
 t += 2
-%on: mako3
-%t += 200
-%off: mako3
+on: mako3
+t += 200
+off: mako3
 t += 100
 off: greenmot
 t += 10

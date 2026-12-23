@@ -16,6 +16,7 @@ class QtAuxiliaryWindow;
 class QtMakoWindow;
 class QtAnalysisWindow;
 class QtHamamatsuWindow;
+class QtQmWindow;
 
 namespace Ui {
 	class IChimeraQtWindow;
@@ -50,7 +51,8 @@ class IChimeraQtWindow : public QMainWindow{
 		QtMakoWindow* makoWin2 = nullptr;
 		QtAnalysisWindow* analysisWin = nullptr;
 		QtHamamatsuWindow* hamamatsuWin = nullptr;
-		static constexpr unsigned numWindows = 7;
+		QtQmWindow* qmWin = nullptr;  // set by QtMainWindow after loadFriends
+		static constexpr unsigned numWindows = 8;
 		ColorBox* statBox;
 		virtual void changeBoxColor (std::string sysDelim, std::string color);
 	private:

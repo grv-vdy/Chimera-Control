@@ -229,6 +229,7 @@
     <ClCompile Include="Source\AnalogInput\CalibrationThreadWorker.cpp" />
     <ClCompile Include="Source\GeneralFlumes\WinSockFlume.cpp" />
     <QtMoc Include="Source\PrimaryWindows\QtMakoWindow.h" />
+    <QtMoc Include="Source\PrimaryWindows\QtQmWindow.h" />
     <QtMoc Include="Source\GeneralImaging\PictureViewer.h" />
     <QtMoc Include="Source\CustomQtControls\LineEditCompleter.h" />
     <QtMoc Include="Source\PrimaryWindows\QtAnalysisWindow.h" />
@@ -306,6 +307,8 @@
     <ClCompile Include="Source\WieserlabsDDS\ScriptedWieserlabsDDSWaveform.cpp" />
     <ClCompile Include="Source\QuantumMachines\QmBridgeClient.cpp" />
     <ClCompile Include="Source\QuantumMachines\QmCore.cpp" />
+    <ClCompile Include="Source\QuantumMachines\QmStaticSystem.cpp" />
+    <ClCompile Include="Source\PrimaryWindows\QtQmWindow.cpp" />
     <ClCompile Include="Source\WieserlabsDDS\WieserlabsClient.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -425,6 +428,7 @@
     <ClInclude Include="Source\QuantumMachines\QmBridgeClient.h" />
     <ClInclude Include="Source\QuantumMachines\QmCore.h" />
     <ClInclude Include="Source\QuantumMachines\QmStructures.h" />
+    <ClInclude Include="Source\QuantumMachines\QmStaticSystem.h" />
     <ClInclude Include="Source\WieserlabsDDS\WieserlabsBinaryClient.h" />
     <ClInclude Include="Source\ConfigurationSystems\ConfigStream.h" />
     <ClInclude Include="Source\ConfigurationSystems\MasterConfiguration.h" />

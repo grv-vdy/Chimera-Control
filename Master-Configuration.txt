@@ -15,7 +15,7 @@ lattice
 1
 latmove1
 1
-dds0
+tweezer
 1
 latmove2
 1
@@ -175,8 +175,8 @@ mot
 -9.9999 - 10
 0
 
-blank
--9.9999 - 10
+delete
+0 - 5
 0
 
 bias1
@@ -219,8 +219,8 @@ mw_iq_q
 -9.9999 - 10
 0
 
-dac1_6
--9.9999 - 10
+blank
+0 - 5
 0
 
 electrode1

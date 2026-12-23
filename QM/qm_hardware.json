@@ -1,5 +1,5 @@
 {
-  "_comment": "QM master hardware file (counterpart of Master-Configuration.txt). RF center frequencies for blue2dmot, pushbeam, blue3dmot, greencool, blueimg, greenmot come from the Valon STATIC_DDS_SYSTEM in Configurations/YbTests/tweezerloading.Config; lattice arms 100 MHz from the Siglent FM profile. blueswitch 200 MHz and nrlattice 110 MHz (from the user). ALL port numbers are still placeholders.",
+  "_comment": "QM master hardware file (counterpart of Master-Configuration.txt). RF center frequencies for blue2dmot, pushbeam, blue3dmot, greencool, blueimg, greenmot come from the Valon STATIC_DDS_SYSTEM in Configurations/YbTests/tweezerloading.Config; lattice arms 100 MHz from the Siglent FM profile. blueswitch 200 MHz and nrlattice 110 MHz (from the user). ALL port numbers are still placeholders. Every LF-FEM AO and DO port is listed (16 elements = 16 cores per FEM); unused digital outputs are named femN_doM. Rename channels from the QM window (click the name) or here.",
   "opx": {
     "host": "192.168.105.18",
     "cluster_name": "shuckle"
@@ -184,6 +184,56 @@
       "port": 4,
       "delay_ns": 0,
       "buffer_ns": 0
+    },
+    "fem1_do3": {
+      "type": "digital",
+      "fem": 1,
+      "port": 3
+    },
+    "fem1_do4": {
+      "type": "digital",
+      "fem": 1,
+      "port": 4
+    },
+    "fem1_do5": {
+      "type": "digital",
+      "fem": 1,
+      "port": 5
+    },
+    "fem1_do6": {
+      "type": "digital",
+      "fem": 1,
+      "port": 6
+    },
+    "fem1_do7": {
+      "type": "digital",
+      "fem": 1,
+      "port": 7
+    },
+    "fem1_do8": {
+      "type": "digital",
+      "fem": 1,
+      "port": 8
+    },
+    "fem2_do5": {
+      "type": "digital",
+      "fem": 2,
+      "port": 5
+    },
+    "fem2_do6": {
+      "type": "digital",
+      "fem": 2,
+      "port": 6
+    },
+    "fem2_do7": {
+      "type": "digital",
+      "fem": 2,
+      "port": 7
+    },
+    "fem2_do8": {
+      "type": "digital",
+      "fem": 2,
+      "port": 8
     }
   }
 }

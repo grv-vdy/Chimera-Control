@@ -6,6 +6,7 @@
 #include "QtMakoWindow.h"
 #include "QtAnalysisWindow.h"
 #include "QtHamamatsuWindow.h"
+#include "QtQmWindow.h"
 #include "ExperimentMonitoringAndStatus/colorbox.h"
 #include "GeneralUtilityFunctions/CommonFunctions.h"
 #include <qshortcut.h>
@@ -47,7 +48,7 @@ std::vector<IChimeraQtWindow*> IChimeraQtWindow::winList (){
 		(IChimeraQtWindow*)scriptWin,
 		(IChimeraQtWindow*)auxWin, (IChimeraQtWindow*)makoWin1, (IChimeraQtWindow*)makoWin2,
 		(IChimeraQtWindow*)hamamatsuWin, (IChimeraQtWindow*)analysisWin,
-		(IChimeraQtWindow*)mainWin };
+		(IChimeraQtWindow*)qmWin, (IChimeraQtWindow*)mainWin };
 	return list;
 }
 
@@ -72,6 +73,12 @@ void IChimeraQtWindow::initializeShortcuts (){
 
 	QShortcut* sc_F2 = new QShortcut (QKeySequence (Qt::Key_F2), this);
 	connect (sc_F2, &QShortcut::activated, [this]() {commonFunctions::handleCommonMessage (ID_ACCELERATOR_F2, this); });
+
+	// Quantum Machines: F6 runs the QM script, Shift+F6 aborts the QM run (independent of the NI F5 run)
+	QShortcut* sc_F6 = new QShortcut (QKeySequence (Qt::Key_F6), this);
+	connect (sc_F6, &QShortcut::activated, [this]() { if (qmWin) { qmWin->runQm (); } });
+	QShortcut* sc_shiftF6 = new QShortcut (QKeySequence (Qt::SHIFT + Qt::Key_F6), this);
+	connect (sc_shiftF6, &QShortcut::activated, [this]() { if (qmWin) { qmWin->abortQm (); } });
 
 	QShortcut* sc_ctrlS = new QShortcut (QKeySequence (Qt::CTRL + Qt::Key_S), this);
 	connect (sc_ctrlS, &QShortcut::activated, [this]() {commonFunctions::handleCommonMessage (ID_FILE_SAVEALL, this); });

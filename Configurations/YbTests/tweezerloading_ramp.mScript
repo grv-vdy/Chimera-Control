@@ -1,0 +1,192 @@
+t += 1
+off: lattice
+off: greenmot
+off: pushbeam
+off: blue3dmot
+dac: blue2dmot blue2dmotpower
+on: nrshutter
+off: blueswitch
+off: blueimgshutter
+
+dac: bias1 (bias1+biasx+biasy)
+dac: bias2 (bias2-biasx+biasy)
+dac: biasz (biasz+biaszoff)
+dac: blue3dmot blue3dmotpower
+dac: greenmot greenmotpower
+dac: pushbeam bluepushpower
+dac: blueimg blueimgpower
+dacramp: galvo1 0 galvo1pos 10
+dacramp: galvo2 0 galvo2pos 10
+on: tweezer
+on: blueimg
+on: blueswitch
+dac: greencool green_cool_power
+
+
+
+dac: blueswitchpower 1.0
+dac: nrlattice 0
+off: nrlattice
+off: lattice
+
+
+dac: nrlattice nrlatdepth
+
+
+t += 100
+%
+on: pushbeam
+on: greenmot
+on: blue3dmot
+
+on: nrlattice
+on: lattice
+
+t += coreshellloadtime
+
+off: tweezer
+t += 1
+off: pushbeam
+off: blue3dmot
+off: nrlattice
+
+t += cooltime
+on: nrlattice
+
+
+t += overlaptime
+
+
+
+
+%----------release mot
+
+
+%dacramp: nrlattice 0 nrlatdepth nrlatramptime
+%t += 2.5
+%off: greenmot
+
+off: greenmot
+
+t += 0.001
+%on: scopetrigger
+on: latmove1
+on: latmove2
+
+t += blueshellback
+%on: blue3dmot
+%on: greenmot
+
+t += (44-blueshellback)
+
+
+
+off: latmove1
+off: latmove2
+
+
+
+dacramp: aod517 0 1 tweezerramptime
+
+t += 3
+
+%
+
+t += tweezerramptime
+%on: greencool
+
+t += 5
+
+off: greencool
+%dacramp: nrlattice nrlatdepth 0 tweezerramptime
+%t += tweezerramptime
+%
+
+%%
+
+
+off: nrlattice
+t += 4
+off: nrshutter
+
+
+t += tweezerholdtime
+
+%
+
+%
+
+%dac: aod517 0 
+%t += 0.06
+on: pixis_trg
+on: mako2
+off: blueimg
+off: blueswitch
+on: blueimgshutter
+dac: aod517 0
+t += 4.2
+on: scopetrigger
+t += 0.001
+
+
+t += 0.01
+
+on: blueimg
+on: blueswitch
+on: imagepulse
+off: scopetrigger
+
+t += blueimgtime
+
+off: blueimg
+off: blueswitch
+off: imagepulse
+off: mako2
+off: pixis_trg
+off: blueimgshutter
+
+
+t += 4
+
+
+
+t += 100
+
+
+%
+on: tweezer
+t += 4
+t += (tweezerholdtime)
+
+
+%dac: aod517 0 
+%t += 0.06
+on: pixis_trg
+on: mako2
+off: blueimg
+off: blueswitch
+on: blueimgshutter
+
+t += 4
+off: tweezer
+t += 0.01
+on: blueimg
+on: blueswitch
+on: imagepulse
+
+t += blueimgtime
+off: blueimg
+off: blueswitch
+off: imagepulse
+off: mako2
+off: pixis_trg
+off: blueimgshutter
+dac: aod517 0 
+t += 4
+on: blueimg
+on: blueswitch
+dacramp: galvo1 galvo1pos 0  10
+dacramp: galvo2 galvo2pos 0  10
+t += 33
+on: nrshutter
+t += 5

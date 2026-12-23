@@ -221,6 +221,10 @@ std::vector<parameterType> QtAuxiliaryWindow::getConfigParams() {
 	return vars;
 }
 
+ScanRangeInfo QtAuxiliaryWindow::getConfigRangeInfo () {
+	return configParamCtrl.getRangeInfo ();
+}
+
 std::vector<parameterType> QtAuxiliaryWindow::getGlobalParams() {
 	std::vector<parameterType> vars2 = globalParamCtrl.getAllParams();
 	return vars2;

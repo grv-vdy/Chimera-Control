@@ -141,10 +141,10 @@
 	const int STATICAO_IPPORT = 804;
 
 	//static PLL
-	const unsigned int STATICDDS_NUMBER = 7; // Set to the number of StaticDDS systems you want
+	const unsigned int STATICDDS_NUMBER = 8; // Set to the number of StaticDDS systems you want
 	const bool STATICDDS_SAFEMODE = false;
-	const std::array<std::string, STATICDDS_NUMBER> STATICDDS_PORT = {"COM4", "COM5", "COM6", "COM8","COM11", "COM12", "COM13" };
-	const std::array<unsigned int, STATICDDS_NUMBER> STATICDDS_BAUDRATE = {9600, 9600, 9600, 9600, 9600, 9600, 9600};
+	const std::array<std::string, STATICDDS_NUMBER> STATICDDS_PORT = {"COM4", "COM5", "COM6", "COM8","COM11", "COM12", "COM13", "COM3"};
+	const std::array<unsigned int, STATICDDS_NUMBER> STATICDDS_BAUDRATE = {9600, 9600, 9600, 9600, 9600, 9600, 9600, 9600};
 
 	//hamamatsu qcmos
 	const bool HAM_SAFEMODE = false;
@@ -179,7 +179,7 @@ constexpr double PI = 3.14159265358979323846264338327950288;
 /// Quantum Machines OPX1000 (atom loading / sorting), driven through the Python bridge in QM/chimera_qm.
 // QM_SAFEMODE = true starts the bridge with --offline: scripts are compiled and checked, the OPX is never contacted.
 // The OPX address itself lives in QM/qm_hardware.json.
-const bool QM_SAFEMODE = true;
+const bool QM_SAFEMODE = false;
 const std::string QM_BRIDGE_DIR = "C:/Users/yb2/Chimera-Control/QM/chimera_qm";
 const std::string QM_UV_EXE = "C:/Users/yb2/.local/bin/uv.exe";
 const unsigned short QM_BRIDGE_PORT = 9871;

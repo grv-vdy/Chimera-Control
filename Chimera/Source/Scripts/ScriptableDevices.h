@@ -4,5 +4,6 @@ enum class ScriptableDevice {
 	ArbGen,
 	Master,
 	GMoog,
-	DDS
+	DDS,
+	QM
 };

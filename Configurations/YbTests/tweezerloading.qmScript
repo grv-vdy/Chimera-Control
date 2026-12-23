@@ -1,0 +1,143 @@
+% Tweezer loading - QM version of tweezerloading.mScript (same timing, same table variables).
+% Times in ms, amplitudes / voltages in V, frequencies in MHz.
+% RF channels have no on/off: their amplitude is the only switch (amp: ch 0 = fully off).
+% "dac: blue2dmot blue2dmotpower"-style AOM-controller DACs and their TTLs are replaced by the RF amplitude.
+% latmove1/latmove2 (Siglent FM profile) are replaced by frequency sweeps on the two lattice arms.
+
+% ---- RF amplitudes at the LF-FEM output (placeholders, max 0.5 V - calibrate against RF power at each AOM) ----
+var blue2dmot_amp   0.2
+var blue3dmot_amp   0.2
+var greenmot_amp    0.2
+var pushbeam_amp    0.15
+var greencool_amp   0.1
+var nrlat_amp       0.25
+var latarm_amp      0.25
+var blueimg_amp     0.2
+var blueswitch_amp  0.25
+% ---- lattice move: +/-20 MHz in 10 ms, hold, back (36.78 cm at 556 nm), inside the 44 ms window ----
+var latmove_ramp    10
+var latmove_hold    23.07554
+var latmove_window  44
+
+t += 1
+amp: greenmot 0
+amp: pushbeam 0
+amp: blue3dmot 0
+amp: blue2dmot blue2dmot_amp
+on: nrshutter
+off: blueimgshutter
+
+dac: bias1 (bias1+biasx+biasy)
+dac: bias2 (bias2-biasx+biasy)
+dac: biasz (biasz+biaszoff)
+dacramp: galvo1 0 galvo1pos 10
+dacramp: galvo2 0 galvo2pos 10
+dac: aod517 0.6
+amp: blueimg blueimg_amp
+amp: blueswitch blueswitch_amp
+amp: greencool 0
+amp: nrlattice 0
+amp: latarm_pos latarm_amp
+amp: latarm_neg latarm_amp
+
+t += 100
+%
+amp: pushbeam pushbeam_amp
+amp: greenmot greenmot_amp
+amp: blue3dmot blue3dmot_amp
+amp: nrlattice nrlat_amp
+
+t += coreshellloadtime
+
+dac: aod517 0
+t += 1
+amp: pushbeam 0
+amp: blue3dmot 0
+amp: nrlattice 0
+
+t += cooltime
+amp: nrlattice nrlat_amp
+
+t += overlaptime
+
+%----------release mot
+amp: greenmot 0
+
+t += 0.001
+on: scopetrigger
+% lattice move (was: on: latmove1 / on: latmove2, then off after 44 ms)
+freqramp: latarm_pos 100 120 latmove_ramp
+freqramp: latarm_neg 100 80 latmove_ramp
+t += latmove_ramp
+t += latmove_hold
+freqramp: latarm_pos 120 100 latmove_ramp
+freqramp: latarm_neg 80 100 latmove_ramp
+t += (latmove_window - latmove_ramp - latmove_hold)
+
+dacramp: aod517 0 0.6 tweezerramptime
+ampramp: nrlattice nrlat_amp 0 tweezerramptime
+t += tweezerramptime
+amp: greencool greencool_amp
+
+t += 4
+
+off: nrshutter
+
+t += (time)
+
+amp: greencool 0
+
+% ---- image 1 ----
+on: pixis_trg
+on: mako2
+amp: blueimg 0
+amp: blueswitch 0
+on: blueimgshutter
+t += 4
+amp: blueimg blueimg_amp
+amp: blueswitch blueswitch_amp
+on: imagepulse
+off: scopetrigger
+
+t += blueimgtime
+
+amp: blueimg 0
+amp: blueswitch 0
+off: imagepulse
+off: mako2
+off: pixis_trg
+off: blueimgshutter
+dac: aod517 0
+
+t += 4
+
+t += 100
+
+% ---- image 2 (background) ----
+dacramp: aod517 0 0.6 5
+t += 4
+t += (time)
+
+on: pixis_trg
+on: mako2
+on: blueimgshutter
+t += 4
+amp: blueimg blueimg_amp
+amp: blueswitch blueswitch_amp
+on: imagepulse
+t += blueimgtime
+amp: blueimg 0
+amp: blueswitch 0
+off: imagepulse
+off: mako2
+off: pixis_trg
+off: blueimgshutter
+dac: aod517 0
+t += 4
+amp: blueimg blueimg_amp
+amp: blueswitch blueswitch_amp
+dacramp: galvo1 galvo1pos 0 10
+dacramp: galvo2 galvo2pos 0 10
+t += 33
+on: nrshutter
+t += 5

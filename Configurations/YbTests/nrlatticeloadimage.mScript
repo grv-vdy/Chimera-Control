@@ -1,7 +1,6 @@
 
 %%%%%%%%%%%%%%%%% Start With 1ms %%%%%%%%%%%%%%%%% 
 t += 1
-on: lattice
 off: greenmot
 off: pushbeam
 off: blue3dmot
@@ -54,7 +53,6 @@ dac: greenmot greenmotpower
 t += 2.5
 %-----------recapture mot
 off: nrlattice
-off: lattice
 off: scopetrigger
 t += 0.1
 off: nrshutter

@@ -53,6 +53,10 @@ void Script::initialize(IChimeraQtWindow* parent, std::string deviceTypeInput, s
 		devenum = ScriptableDevice::DDS;
 		extension = str(".") + DDS_SCRIPT_EXTENSION;
 	}
+	else if (deviceTypeInput == "QM") {
+		devenum = ScriptableDevice::QM;
+		extension = str(".") + QM_SCRIPT_EXTENSION;
+	}
 	else {
 		thrower (": Device input type not recognized during construction of script control.  (A low level bug, "
 			"this shouldn't happen)");
@@ -153,6 +157,19 @@ void Script::initialize(IChimeraQtWindow* parent, std::string deviceTypeInput, s
 						 "initX <boolean string with 1 in x axis load locations>\n"
 						 "initY <boolean string with 1 in y axis load locations>\n"
 						 "targetStart <boolean 2D array for target locations> targetEnd\n");
+	}
+	else if (deviceType == "QM") {
+		help->setToolTip ("Quantum Machines OPX script (.qmScript). Times in ms, as in the master script.\n"
+			"t += <ms>, t++, t = <ms>, var <name> <value>, % comments, (multi token expressions).\n"
+			"RF channels have no on/off: amplitude 0 is off.\n"
+			"  amp: <rf> <V>                         set the RF amplitude\n"
+			"  ampramp: <rf sticky> <V1> <V2> <ms>   linear amplitude ramp (sticky RF only)\n"
+			"  freq: <rf> <MHz>                      set the RF frequency (absolute)\n"
+			"  freqramp: <rf> <MHz1> <MHz2> <ms>     linear frequency sweep (chirp)\n"
+			"  dac: <dc> <V>                         DC level, volts at the device\n"
+			"  dacramp: <dc> <V1> <V2> <ms>          linear DC ramp\n"
+			"  on: <digital>, off: <digital>, pulseon: <digital> <ms>\n"
+			"Variables from the parameter table are swept the QM way: one compile per run.");
 	}
 	else{
 		help->setToolTip ("No Help available");
@@ -477,10 +494,16 @@ void Script::newScript(){
 	else if (deviceType == "GMoog") {
 		tempName += "DEFAULT_GMOOG_SCRIPT.gScript";
 	}
+	else if (deviceType == "QM") {
+		tempName += "DEFAULT_QM_SCRIPT.qmScript";
+	}
 	reset();
 	loadFile(tempName, std::ios::_Openmode(std::ios::out | std::ios::trunc));
 	if (deviceType == "Master") {
 		edit->setText("%%%%%%%%%%%%%%%%% Start With 1ms %%%%%%%%%%%%%%%%% \r\nt = 1");
+	}
+	else if (deviceType == "QM") {
+		edit->setText("% QM OPX script - times in ms, RF amplitude 0 = off\r\nt = 1\r\n");
 	}
 }
 
@@ -515,6 +538,11 @@ void Script::openParentScript(std::string parentScriptFileAndPath, std::string c
 	else if (deviceType == "Wieserlabs DDS") {
 		if (extStr != str(".") + DDS_SCRIPT_EXTENSION) {
 			thrower("Attempted to open non-dds script from dds script control!");
+		}
+	}
+	else if (deviceType == "QM") {
+		if (extStr != str(".") + QM_SCRIPT_EXTENSION) {
+			thrower("Attempted to open a non-QM script (" + extStr + ") in the QM script control!");
 		}
 	}
 	else{

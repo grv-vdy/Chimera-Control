@@ -54,10 +54,21 @@ Every response is one line: `{"ok": true, ...}` or `{"ok": false, "error": "mess
 | `run` | `shot`, optional `static` | compiles and starts the run, then returns at once: `run_id`, `executed`, plus the `check` fields |
 | `status` | | `state` (`idle`, `holding`, `running` or `error`), `run_id`, `shots_done`, `shots_total`, `message` |
 | `abort` | | halts the run and returns to the static values |
-| `set_static` | `channels`: {`ch`: {`amp`, `freq`} / {`v`} / {`on`}} (partial) | applied at once if no run is going, otherwise after the run |
-| `get_static` / `zero` | | current static values / everything off and zero |
+| `set_static` | `channels`: {`ch`: {`amp`, `freq`} / {`v`} / {`on`}} (partial) | `applied`: `live` / `restart` / `after_run` / `offline`, plus `static` |
+| `get_static` | | `static`: current static values |
+| `zero` | | every RF amplitude, DC level and digital output to 0 (frequencies kept); `applied`, `static` |
 
-After a run finishes, or is aborted, the bridge re-applies the static values. It does this with a hold program that keeps running until the next run.
+After a run finishes, or is aborted, the bridge re-applies the static values. It does this with a *live* hold program that keeps running until the next run. It works like `00_output_control`'s CW bank in customer-jila-ak, but uses the QUA IO variables instead of `quarc.Shared`:
+
+- Every 2 ms the program polls IO1 for a new command word `seq << 7 | channel << 2 | field` and takes the value from IO2. The fields are:
+  - `0`: amplitude or DC level, in signed 2^-16 counts of full scale;
+  - `1`: frequency in Hz;
+  - `2`: digital on.
+- It applies the command in place. RF frequency changes keep the phase, and sticky levels step by the difference.
+- It then saves the word to the `ack` stream. The bridge waits for that ack before sending the next command.
+- Every loop pass takes exactly 2 ms on every channel, so the hold timeline stays deterministic.
+- `set_static` with at most 6 changed values, such as one panel edit, is sent live (`applied: "live"`).
+- Larger changes, such as opening a config or Zero All, or an ack that does not come within 1 s, restart the hold program (`applied: "restart"`).
 
 ## The `shot` object (what Chimera sends)
 
@@ -106,6 +117,6 @@ The OPX was off when this was written. Check these with a scope or `timestamp_st
 
 1. Sticky outputs add a new play on top of the held level. The bridge relies on this for level steps and ramps, as the QM tweezer-loading example does.
 2. The phase stays continuous across chirp → `update_frequency(..., keep_phase=True)` → hold.
-3. The static hold program's `infinite_loop_` is gapless on non-sticky RF and digital outputs.
+3. The live hold loop is gapless on non-sticky RF and digital outputs, IO polling works with every element running on its own core, and a live edit lands within a few ms with the ack.
 4. `+0 cc` alignment between channels inside a shot, including after register-loaded waits.
 5. The job-status and progress calls in `opx.py` against the installed `qm-qua 1.6`.

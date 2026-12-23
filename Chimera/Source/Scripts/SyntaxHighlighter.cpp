@@ -50,6 +50,14 @@ SyntaxHighlighter::SyntaxHighlighter (ScriptableDevice device, QTextDocument* pa
 		addRules({ "{", "}" }, QColor(181, 137, 0), true, true);
 		addRules({ "dac0","dac1","dac2","dac3" }, QColor(153, 115, 0), true, false);
 	}
+	else if (device == ScriptableDevice::QM) {
+		addRules ({ "on","off","pulseon" }, QColor (153, 115, 0), true, true);
+		addRules ({ "dac", "dacramp" }, QColor (204, 0, 82), true, true);
+		addRules ({ "amp", "ampramp", "freq", "freqramp" }, QColor (0, 45, 179), true, true);
+		addRules ({ "t" }, QColor (0, 0, 0), true, true);
+		addRules ({ ":" }, QColor (0, 0, 0), false, false);
+		addRules ({ "sin","cos","exp","ln","log10","int","var" }, QColor (42, 161, 152), true, true);
+	}
 	else if (device == ScriptableDevice::DDS) {
 		addRules({ "tone", "ramp", "off" }, QColor(108, 113, 196), true, true);
 		addRules({ "#" }, QColor(100, 100, 100), true, false);
@@ -73,6 +81,15 @@ void SyntaxHighlighter::setTtlNames (std::vector<std::string> ttlNames)
 	}
 	doRules.clear ();
 	addRules (doNamesRegex, QColor (200, 200, 0), false, true, doRules);
+}
+
+void SyntaxHighlighter::setQmChannelNames (std::vector<std::string> names) {
+	QVector<QString> regex;
+	for (const auto& n : names) {
+		regex.push_back (QString::fromStdString (n));
+	}
+	doRules.clear ();
+	addRules (regex, QColor (203, 75, 22), false, true, doRules);
 }
 
 void SyntaxHighlighter::setDacNames (std::vector<std::string> dacNames) 

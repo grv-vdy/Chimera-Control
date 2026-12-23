@@ -20,6 +20,8 @@ class SyntaxHighlighter : public QSyntaxHighlighter {
         void setTtlNames (std::vector<std::string> ttlNames);
         void setDacNames (std::vector<std::string> dacNames);
         void setCalNames(std::vector<std::string> calNames);
+        // QM scripts: channel names from qm_hardware.json
+        void setQmChannelNames (std::vector<std::string> names);
     protected:
         void highlightBlock (const QString& text) override;
         

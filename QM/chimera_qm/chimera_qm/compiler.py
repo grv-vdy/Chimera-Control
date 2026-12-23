@@ -410,8 +410,8 @@ def compile_shot(hw: Hardware, shot: Shot, static: StaticState) -> CompiledShot:
 # --------------------------------------------------------------------------- #
 # QUA emission
 # --------------------------------------------------------------------------- #
-def build_program(cs: CompiledShot, *, progress_stream: str = "shots"):
-    """Emit the QUA program: for each variation, load registers, then run ``reps`` shots."""
+def build_program(cs: CompiledShot, *, progress_stream: str = "shots", rep_first: bool = True):
+    """Emit the QUA program: every variation x ``reps`` shots, in Chimera's repetition-first or variation-first order."""
     from qm.qua import (
         align,
         amp,
@@ -452,48 +452,60 @@ def build_program(cs: CompiledShot, *, progress_stream: str = "shots"):
         for n in hw.sticky_names:
             ramp_to_zero(n, MIN_PULSE_CC)
 
-        with for_(var, 0, var < cs.n_var, var + 1):
+        def load_registers() -> None:
             for i, _ in enumerate(cs.quantities):
                 assign(regs[i], arrays[i][var])
+
+        def shot() -> None:
+            # Pre-shot (untimed): every channel back to its static state.
+            for name, ch in hw.channels.items():
+                s = cs.static.channels[name]
+                if ch.is_rf:
+                    update_frequency(name, s.freq_hz)
+                if ch.sticky:
+                    ramp_to_zero(name, MIN_PULSE_CC)
+                    level = s.amp_v if ch.is_rf else s.value_v
+                    if level != 0.0:
+                        play("on" * amp(ch.scale(level)), name, duration=MIN_PULSE_CC)
+            align(*names)
+            if hw.sync.enabled:
+                wait_for_trigger(hw.digital_names[0])
+                align(*names)
+            # Timed shot: every element runs its own pre-computed op list.
+            for name, ch in hw.channels.items():
+                for op in cs.ops[name]:
+                    if op.kind == "wait":
+                        for d in op.dur:
+                            wait(val(d), name)
+                    elif op.kind == "play":
+                        pulse = "on" * amp(val(op.amp)) if op.amp is not None else "on"
+                        for d in op.dur:
+                            play(pulse, name, duration=val(d))
+                    elif op.kind == "chirp":
+                        play("on" * amp(val(op.amp)), name, duration=val(op.dur[0]),
+                             chirp=(val(op.freq), CHIRP_UNITS))
+                    elif op.kind == "set":
+                        play("on" * amp(val(op.amp)), name, duration=SET_CC)
+                    elif op.kind == "ramp":
+                        play("ramp" * amp(val(op.amp)), name, duration=val(op.dur[0]))
+                    elif op.kind == "freq":
+                        update_frequency(name, val(op.freq), keep_phase=op.keep_phase)
+                    else:  # pragma: no cover
+                        raise AssertionError(op.kind)
+            align(*names)
+            assign(n_done, n_done + 1)
+            save(n_done, done_stream)
+
+        if rep_first:  # Chimera's 'repetition first': all reps of a variation, then the next variation
+            with for_(var, 0, var < cs.n_var, var + 1):
+                load_registers()
+                with for_(rep, 0, rep < cs.reps, rep + 1):
+                    shot()
+        else:  # every variation once, then the next repetition
             with for_(rep, 0, rep < cs.reps, rep + 1):
-                # Pre-shot (untimed): every channel back to its static state.
-                for name, ch in hw.channels.items():
-                    s = cs.static.channels[name]
-                    if ch.is_rf:
-                        update_frequency(name, s.freq_hz)
-                    if ch.sticky:
-                        ramp_to_zero(name, MIN_PULSE_CC)
-                        level = s.amp_v if ch.is_rf else s.value_v
-                        if level != 0.0:
-                            play("on" * amp(ch.scale(level)), name, duration=MIN_PULSE_CC)
-                align(*names)
-                if hw.sync.enabled:
-                    wait_for_trigger(hw.digital_names[0])
-                    align(*names)
-                # Timed shot: every element runs its own pre-computed op list.
-                for name, ch in hw.channels.items():
-                    for op in cs.ops[name]:
-                        if op.kind == "wait":
-                            for d in op.dur:
-                                wait(val(d), name)
-                        elif op.kind == "play":
-                            pulse = "on" * amp(val(op.amp)) if op.amp is not None else "on"
-                            for d in op.dur:
-                                play(pulse, name, duration=val(d))
-                        elif op.kind == "chirp":
-                            play("on" * amp(val(op.amp)), name, duration=val(op.dur[0]),
-                                 chirp=(val(op.freq), CHIRP_UNITS))
-                        elif op.kind == "set":
-                            play("on" * amp(val(op.amp)), name, duration=SET_CC)
-                        elif op.kind == "ramp":
-                            play("ramp" * amp(val(op.amp)), name, duration=val(op.dur[0]))
-                        elif op.kind == "freq":
-                            update_frequency(name, val(op.freq), keep_phase=op.keep_phase)
-                        else:  # pragma: no cover
-                            raise AssertionError(op.kind)
-                align(*names)
-                assign(n_done, n_done + 1)
-                save(n_done, done_stream)
+                with for_(var, 0, var < cs.n_var, var + 1):
+                    load_registers()
+                    shot()
 
         align(*names)
         for n in hw.sticky_names:

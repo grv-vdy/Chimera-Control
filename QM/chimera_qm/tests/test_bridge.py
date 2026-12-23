@@ -45,7 +45,7 @@ def test_hardware_config_validates(hw) -> None:
     QuantumMachinesManager.set_capabilities_offline()
     cfg = build_qua_config(hw)
     assert load_config(cfg) is not None
-    assert len(cfg["elements"]) == 22
+    assert len(cfg["elements"]) == 32  # every AO and DO port of both LF-FEMs
     assert cfg["elements"]["aod517"]["intermediate_frequency"] == 0
     assert cfg["elements"]["blue2dmot"]["intermediate_frequency"] == 192_000_000
     assert cfg["elements"]["nrlattice"]["sticky"]["analog"] is True
@@ -241,3 +241,65 @@ def test_bridge_server_offline_roundtrip() -> None:
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_live_hold_program_and_writes(hw) -> None:
+    from chimera_qm.static import FIELD_FREQ, FIELD_LEVEL, FIELD_ON, encode_command, live_writes
+
+    QuantumMachinesManager.set_capabilities_offline()
+    old = StaticState.default(hw)
+    new = old.copy()
+    new.update(hw, {"blue2dmot": {"amp": 0.25, "freq": 193}, "bias1": {"v": -2.5}, "mako2": {"on": True}})
+    idx = {n: i for i, n in enumerate(hw.channels)}
+    w = live_writes(hw, old, new)
+    assert [(c, f) for c, f, _ in w] == [(idx["blue2dmot"], FIELD_LEVEL), (idx["blue2dmot"], FIELD_FREQ),
+                                         (idx["bias1"], FIELD_LEVEL), (idx["mako2"], FIELD_ON)]
+    assert w[0][2] == round(0.25 / hw["blue2dmot"].max_value_v * 2**16)
+    assert w[2][2] == round(-2.5 / hw["bias1"].max_value_v * 2**16)
+    assert live_writes(hw, new, new) == []
+    word = encode_command(5, 3, FIELD_FREQ)
+    assert (word >> 2) & 31 == 3 and word & 3 == FIELD_FREQ and word >> 7 == 5
+    qua = generate_qua_script(build_hold_program(hw, new), build_qua_config(hw))
+    assert "IO1" in qua and "IO2" in qua and "'Hz', True)" in qua
+
+
+def test_zero_keeps_frequencies_offline() -> None:
+    bridge = Bridge(ROOT.parent / "qm_hardware.json", offline=True)
+    bridge.cmd_set_static({"channels": {"greenmot": {"amp": 0.1, "freq": 83.5}, "nrshutter": {"on": True}}})
+    r = bridge.cmd_zero({})
+    assert r["static"]["greenmot"] == {"amp": 0.0, "freq": 83.5} and r["static"]["nrshutter"] == {"on": False}
+    assert r["applied"] == "offline"
+
+
+def test_bridge_compiles_script_text_with_variables() -> None:
+    bridge = Bridge(ROOT.parent / "qm_hardware.json", offline=True)
+    r = bridge.cmd_check({"script": SCRIPT, "variables": dict(VARS, time=[10, 20, 30]), "reps": 4})
+    assert r["variations"] == 3 and r["reps"] == 4
+    assert r["shot_ms"][1] - r["shot_ms"][0] == pytest.approx(20)  # hold time is used twice per shot
+    r = bridge.cmd_run({"script": SCRIPT, "variables": VARS, "reps": 2})
+    assert r["executed"] is False and r["variations"] == 1
+
+
+def test_rename_channel_rewrites_hardware_file(tmp_path) -> None:
+    import shutil
+
+    hw_file = tmp_path / "qm_hardware.json"
+    shutil.copy(ROOT.parent / "qm_hardware.json", hw_file)
+    bridge = Bridge(hw_file, offline=True)
+    assert len(bridge.hw.channels) == 32
+    bridge.cmd_set_static({"channels": {"fem1_do3": {"on": True}}})
+    r = bridge.cmd_rename_channel({"old": "fem1_do3", "new": "Repump_Shutter"})
+    assert "repump_shutter" in {c["name"] for c in r["channels"]}
+    assert '"repump_shutter"' in hw_file.read_text(encoding="utf-8")
+    assert bridge.cmd_get_static({})["static"]["repump_shutter"] == {"on": True}
+    for bad, msg in (("amp", "keyword"), ("blue2dmot", "already"), ("2x", "start with a letter")):
+        with pytest.raises(ValueError, match=msg):
+            bridge.cmd_rename_channel({"old": "repump_shutter", "new": bad})
+
+
+def test_both_loop_orders_render(hw) -> None:
+    QuantumMachinesManager.set_capabilities_offline()
+    cs = _compile(hw, variables=dict(VARS, time=[10, 20]), reps=3)
+    for rep_first in (True, False):
+        qua = generate_qua_script(build_program(cs, rep_first=rep_first), build_qua_config(hw))
+        assert qua.count("with for_(") >= 2

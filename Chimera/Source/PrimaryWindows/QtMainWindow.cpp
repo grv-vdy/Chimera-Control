@@ -7,6 +7,7 @@
 #include <PrimaryWindows/QtMakoWindow.h>
 #include <PrimaryWindows/QtAnalysisWindow.h>
 #include <PrimaryWindows/QtHamamatsuWindow.h>
+#include <PrimaryWindows/QtQmWindow.h>
 #include <ExperimentThread/autoCalConfigInfo.h>
 #include <GeneralObjects/ChimeraStyleSheets.h>
 #include <ExperimentThread/ExpThreadWorker.h>
@@ -48,6 +49,8 @@ QtMainWindow::QtMainWindow () :
 		hamamatsuWin = new QtHamamatsuWindow;
 		which = "Analysis";
 		analysisWin = new QtAnalysisWindow;
+		which = "QM OPX";
+		qmWin = new QtQmWindow;
 	}
 	catch (ChimeraError& err) {
 		errBox ("FATAL ERROR: " + which + " Window constructor failed! Error: " + err.trace ());
@@ -59,6 +62,12 @@ QtMainWindow::QtMainWindow () :
 	makoWin2->loadFriends(this, scriptWin, auxWin, makoWin1, makoWin2, analysisWin, hamamatsuWin);
 	hamamatsuWin->loadFriends(this, scriptWin, auxWin, makoWin1, makoWin2, analysisWin, hamamatsuWin);
 	analysisWin->loadFriends(this, scriptWin, auxWin, makoWin1, makoWin2, analysisWin, hamamatsuWin);
+	qmWin->loadFriends(this, scriptWin, auxWin, makoWin1, makoWin2, analysisWin, hamamatsuWin);
+	for (IChimeraQtWindow* window : { (IChimeraQtWindow*)this, (IChimeraQtWindow*)scriptWin, (IChimeraQtWindow*)auxWin,
+		(IChimeraQtWindow*)makoWin1, (IChimeraQtWindow*)makoWin2, (IChimeraQtWindow*)hamamatsuWin,
+		(IChimeraQtWindow*)analysisWin, (IChimeraQtWindow*)qmWin }) {
+		window->qmWin = qmWin;
+	}
 	startupTimes.push_back (chronoClock::now ());
 
 	for (auto* window : winList ()) {
@@ -73,8 +82,8 @@ QtMainWindow::QtMainWindow () :
 	auto numMonitors = qApp->screens ().size ();
 	auto screens = qApp->screens ();
 	unsigned winCount = 0;
-	std::vector<unsigned> monitorNum = { 1,3,0,0,3,3,2 };
-	/*	scriptWin, auxWin, makoWin1, makoWin2, hamamatsuWin, analysisWin, mainWin; */
+	std::vector<unsigned> monitorNum = { 1,3,0,0,3,3,1,2 };
+	/*	scriptWin, auxWin, makoWin1, makoWin2, hamamatsuWin, analysisWin, qmWin, mainWin; */
 	for (auto* window : winList ()) { 
 		if (!window) {
 			continue;
@@ -110,6 +119,7 @@ QtMainWindow::QtMainWindow () :
 		initializationString += hamamatsuWin->getSystemStatusString();
 		initializationString += scriptWin->getSystemStatusString ();
 		initializationString += analysisWin->getSystemStatusString();
+		initializationString += qmWin->getSystemStatusString();
 		reportStatus (qstr(initializationString));
 	}
 	catch (ChimeraError & err) {
@@ -210,6 +220,7 @@ void QtMainWindow::showHardwareStatus (){
 		initializationString += hamamatsuWin->getSystemStatusString();
 		initializationString += scriptWin->getSystemStatusString();
 		initializationString += analysisWin->getSystemStatusString();
+		initializationString += qmWin->getSystemStatusString();
 		infoBox (initializationString);
 	}
 	catch (ChimeraError& err)	{

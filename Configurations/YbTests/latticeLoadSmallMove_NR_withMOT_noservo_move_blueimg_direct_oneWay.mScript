@@ -17,7 +17,7 @@ dac: pushbeam bluepushpower
 dac: blueimg blueimgpower
 on: blueimg
 on: blueswitch
-dac: rsb1 0
+dac: greencool 0
 dac: galvo1 0
 dac: galvo2 0
 dac: aod517 0
@@ -25,6 +25,7 @@ dac: blueswitchpower 1.0
 dac: nrlattice 0
 off: nrlattice
 off: lattice
+off: tweezer
 
 
 dac: nrlattice nrlatdepth
@@ -66,7 +67,7 @@ t += overlaptime
 off: greenmot
 
 t += 0.001
-on: scopetrigger
+
 on: latmove1
 on: latmove2
 
@@ -89,7 +90,7 @@ off: latmove1
 off: latmove2
 
 
-
+on: scopetrigger
 on: pixis_trg
 on: mako2
 
@@ -113,14 +114,14 @@ off: blueimgshutter
 t += 4
 on: blueimg
 
-
+off: scopetrigger
 
 off: lattice
 t += 100
 on: lattice
 
 
-%on: mako2
+on: mako2
 on: pixis_trg
 off: blueimg
 off: blueswitch

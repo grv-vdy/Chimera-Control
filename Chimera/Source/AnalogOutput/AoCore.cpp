@@ -371,18 +371,14 @@ void AoCore::calculateVariations(std::vector<parameterType>& params, ExpThreadWo
 				//	thrower("Warning: numPoints of " + str(numSteps) + " is larger than the max time of the DAC ramps."
 				//		" Ramp will not run. \r\n");
 				//}
+				// round the ramp to the nearest whole number of DAC clock cycles
 				unsigned numStepsInt = unsigned(numSteps + 0.5);
-				if (fabs(numSteps - numStepsInt) > 100 * DBL_EPSILON) {
-					thrower("Warning: numPoints of " + str(numSteps) + "resulting from ramping time = " + str(rampTime) +
-						"ms, and dac timing resolution 20us, is not an interger. "
-						"Ramp will not run. \r\n");
-				}
-				if (rampTime < DAC_TIME_RESOLUTION) {
+				if (numStepsInt == 0) {
 					thrower("Warning: Ramp time of "
 						+ str(rampTime) + " is below the time resolution of the aoSys (which is 20us)."
 						" Ramp will not run. \r\n");
 				}
-				
+				rampTime = numStepsInt * DAC_TIME_RESOLUTION;
 
 				double initTime = tempEvent.time;
 
@@ -1176,7 +1172,7 @@ void AoCore::writeDacsToNI(unsigned variation,
 
 
     // // External trigger
-    // DAQmxCfgDigEdgeStartTrig(taskHandle, triggerSource.c_str(), DAQmx_Val_Rising);
+	DAQmxCfgDigEdgeStartTrig(taskHandle, triggerSource.c_str(), DAQmx_Val_Rising);
 
 
 	// Use an internal clock rate (Hz)
